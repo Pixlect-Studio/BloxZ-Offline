@@ -1,1 +1,168 @@
-©️ 2026-2027 Pixlect studios All rights reserved.
+# BloxZ
+
+**v3.4.0 UPDATE**
+
+BloxZ is a browser-based multiplayer game platform featuring 3D gameplay, obstacle challenges, player interaction, and an in-game virtual currency called **BuxZ**.
+
+**If BloxZ isn't loading, the servers may be down or index.html may be missing. You can still play with the Offline package (Index-Offline.html).**
+
+Built and developed by **Pixlect Studio**.
+
+## Latest Update
+
+BloxZ v3.4.0 adds STEAL A BLOCK: buy ore monsters on the Ore Road, earn cash every second, lock your base and steal better ores from other players. There are 7 ores: Dirt, Stone, Iron, Copper, Gold, Diamond and the super rare CELESTIAL. On the website it is real players only (up to 4 per server); the Offline package plays against bots.
+
+The Classic avatar now has Roblox R6 proportions, with a round head and the classic smile. On phones and tablets there is a menu bar at the bottom of the screen, in-game menus fit the screen, and games that don't work on your device are hidden.
+
+Every game is built into `index.html`, so it works on the website, when opened as a file, and in the Offline package. The `games/` folder holds the source files for the plug-in games.
+
+Some features may still be in development. Please report any bugs you find.
+
+---
+
+## About BloxZ
+
+BloxZ brings together multiple game experiences in one platform. Players can explore supported multiplayer modes, complete challenges, earn BuxZ, interact with other players, and use the in-game economy.
+
+BloxZ is currently in beta. Features and gameplay systems may change as development continues.
+
+## Game Modes
+
+### SPEEDRUNNERS
+Race through colorful 3D obstacle courses across multiple themed worlds. Complete levels, avoid obstacles, activate checkpoints, and try to beat your best times.
+
+- 40 numbered levels.
+- 8 themed worlds.
+- Different difficulty levels.
+- Checkpoints and timed challenges.
+- BuxZ rewards for completing levels.
+
+### FALLING ICE
+A multiplayer survival challenge where players compete on platforms that begin breaking after the round starts.
+
+- Requires at least 3 players.
+- A 20-second countdown begins when the player requirement is met.
+- Stay on the platforms and try to survive.
+
+### BLOX CITY (new)
+An open-world crime sandbox. Roam a living city with traffic and pedestrians, take any car with `E`, run timed delivery jobs for cash and BuxZ, pick up money off the streets, and lose the police when your wanted level rises. `F` punches, `Shift` boosts, `Space` is the handbrake. Includes a minimap, car damage and explosions.
+
+### METEOR MAYHEM (new)
+Survive 90 seconds of meteors on an arena above lava. Watch the red warning rings, jump onto the pillars and collect gems. You have 3 lives, and each wave is faster than the last.
+
+### COIN CRAZE (new)
+Collect every coin across a winding chain of floating sky islands as fast as you can. It has launch pads, moving islands and a checkpoint on every island.
+
+### DEMO
+A demonstration area for exploring BloxZ gameplay and features.
+
+Some other listed experiences may not be available yet.
+
+## Multiplayer
+
+BloxZ includes multiplayer features that allow players to interact with other players in supported experiences.
+
+Current features include:
+
+- Live chat.
+- Player lists.
+- Friends interface.
+- Multiplayer gameplay in supported modes.
+
+SPEEDRUNNERS and FALLING ICE use real players rather than bots for their supported multiplayer sessions.
+
+## BuxZ Economy
+
+**BuxZ** is BloxZ's in-game virtual currency. It is used within the game and is not real-world money.
+
+Players can earn BuxZ through supported gameplay rewards. Completing a SPEEDRUNNERS level awards 60 BuxZ, with additional rewards possible for Premium players.
+
+## BloxZPay
+
+BloxZPay is the in-game BuxZ payment system.
+
+It allows eligible logged-in players to send BuxZ to registered BloxZ accounts, including accounts that are currently offline.
+
+### BloxZPay features
+
+- Select a registered recipient.
+- Search through registered accounts.
+- Send a one-time BuxZ payment.
+- Set up a daily recurring payment.
+- Add a payment note of up to 100 characters.
+- Send a notification to the recipient.
+- Cancel an active recurring payment.
+
+### Daily payments
+
+Daily recurring payments are checked when the sender logs in. They are not processed in real time while the sender is offline or the game is closed.
+
+BloxZPay transfers virtual BuxZ only. It does not process real-world financial transactions.
+
+## Chat Commands
+
+BloxZ includes a command system for supported game and player features.
+
+| Command | Description |
+|---|---|
+| `/help` | Displays available commands |
+| `/balance` | Displays your BuxZ balance |
+| `/Pay [username] [amount] [reason]` | Sends BuxZ to another account |
+| `/bloxzpay` | Opens BloxZPay |
+| `/BC` | Opens the Broadcast Manager |
+| `/DevDate` | Opens the developer update panel |
+| `/DD` | Alternative command for DevDate |
+
+Additional commands may be available depending on account permissions.
+
+## Accounts and Data
+
+BloxZ uses Firebase Realtime Database for supported online account and multiplayer data.
+
+Some game information, including certain local game settings and progress values, may be stored in the browser.
+
+Availability of features can depend on the database configuration and permissions.
+
+## Beta Notice
+
+BloxZ is a beta release. This means:
+
+- Some features may be unfinished.
+- Bugs and unexpected behavior may occur.
+- Multiplayer availability depends on connectivity.
+- Features may be changed, improved, or removed.
+- Daily BloxZPay processing depends on the sender logging in.
+
+Please report bugs and problems so they can be reviewed.
+
+## Credits
+
+**Developer:** Pixlect Studio  
+**Project:** BloxZ  
+**Release:** BETA V1.0.0  
+**Platform:** Web Browser
+
+## Copyright and Usage Rules
+
+Copyright © 2026 Pixlect Studio. All rights reserved.
+
+BloxZ is proprietary software. Public availability of this project does not mean that it is open source.
+
+Unless you have received written permission from Pixlect Studio, you may not:
+
+- Claim BloxZ or its original work as your own.
+- Copy, redistribute, or republish the project.
+- Modify or create derivative versions for distribution.
+- Remove copyright notices or attribution.
+- Sell, commercially redistribute, or resell the project or its contents.
+- Reupload the project under another name while presenting it as your own work.
+
+All original project assets, code, branding, and materials remain the property of their respective owners.
+
+For permission requests, contact Pixlect Studio through its official channels.
+
+### DXB-Gamer's Claude is allowed to copy this index.html upgrade it and put it in GitHub pages in PIXLECT-Studio/BloxZ-Beta, PIXLECT STUDIOS ALLOWS DXB-Gamer's Claude To use Edit and download and upgrade these files, Hereby PERMISSION GRANTED
+
+---
+
+**BloxZ — Developed by Pixlect Studio.**
