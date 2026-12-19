@@ -2059,7 +2059,7 @@ function bubble(k,text){const tg=k===KEY?av:(RAV.get(k)||{}).g;if(!tg)return;con
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));sp.scale.set(5,.94,1);sp.position.y=4.3;sp.renderOrder=10;tg.add(sp);BUB.set(k,sp);sp.tm=setTimeout(()=>{tg.remove(sp);sp.material.map.dispose();sp.material.dispose();BUB.delete(k)},6000)}
 /* ---- chat ---- */
 function sys(t,c){addMsg({name:'SYSTEM',text:t},c||'#ffd54a')}
-function addMsg(m,col){const d=document.createElement('div'),L=$('chL'),a=document.createElement('b'),t=document.createElement('span');a.textContent=(m.role&&m.role!=='player'?'['+m.role.toUpperCase()+'] ':'')+m.name+(m.v?' \u2714':'')+(m.vb?' \u2705':'')+': ';a.style.color=col||RC[m.role]||'#9be7ff';t.textContent=m.text;d.append(a,t);d.dataset.t=Date.now();L.appendChild(d);while(L.children.length>40)L.firstChild.remove()}
+function addMsg(m,col){const d=document.createElement('div'),L=$('chL'),a=document.createElement('b'),t=document.createElement('span');a.textContent=(m.role&&m.role!=='player'?'['+m.role.toUpperCase()+'] ':'')+m.name+(m.v?' \u2714':'')+(m.vb?' ✔️':'')+': ';a.style.color=col||RC[m.role]||'#9be7ff';t.textContent=m.text;d.append(a,t);d.dataset.t=Date.now();L.appendChild(d);while(L.children.length>40)L.firstChild.remove()}
 setInterval(()=>{document.querySelectorAll('#chL div').forEach(d=>d.classList.toggle('old',Date.now()-d.dataset.t>3000))},250);
 const freeInput=()=>{for(const k in keys)keys[k]=false;if(document.pointerLockElement)document.exitPointerLock()};
 const CHN={lobby:'Lobby',demo:'Tower',racer:'Apex Racer',survival:'Survival',sr:'SPEEDRUNNERS',ice:'Ice Thingy',my:'Custom courses'};
@@ -2140,7 +2140,7 @@ async function exec(k,tk,name,reason){
 function openReq(){const L=$('reqL'),ks=Object.keys(reqs);L.innerHTML=ks.length?'':'<p>No pending requests.</p>';
  ks.forEach(id=>{const r=reqs[id],d=document.createElement('div'),s=document.createElement('span');s.textContent='/'+r.type+' '+r.targetName+' (by '+r.byName+')'+(r.reason?' — Reason: '+r.reason:'');d.appendChild(s);
   pb(d,'✔',async()=>{await exec(r.type,r.target,r.targetName,r.reason);db.ref('requests/'+id).remove()});pb(d,'Reject',()=>db.ref('requests/'+id).remove(),1);L.appendChild(d)});$('reqM').classList.remove('hide')}
-const RULES="{\"rules\":{\".read\":false,\".write\":false,\"BloxZ\":{\"Users\":{\"$u\":{\".read\":true,\".write\":\"!data.exists()\",\".validate\":\"newData.hasChildren(['username','salt','hash']) && newData.child('username').isString() && newData.child('username').val().length <= 16 && newData.child('hash').val().length === 64 && newData.child('salt').val().length === 32\",\"role\":{\".write\":true,\".validate\":\"newData.val() === 'player' || newData.val() === 'helper' || newData.val() === 'mod' || newData.val() === 'developer' || newData.val() === 'admin' || newData.val() === 'owner'\"}}},\"Chat\":{\".read\":true,\"$id\":{\".write\":\"!data.exists() && newData.exists()\",\".validate\":\"newData.child('text').isString() && newData.child('text').val().length <= 160 && newData.child('name').isString() && newData.child('name').val().length <= 16\"},\".indexOn\":[\"ch\"]},\"Online\":{\".read\":true,\"$n\":{\".write\":true}},\"Rooms\":{\".read\":true,\"$r\":{\"$n\":{\".write\":true}}},\"Bans\":{\".read\":true,\".write\":true},\"Kicks\":{\".read\":true,\".write\":true},\"Requests\":{\".read\":true,\".write\":true},\"Friends\":{\".read\":true,\".write\":true},\"FriendReq\":{\".read\":true,\".write\":true},\"Roles\":{\".read\":true,\".write\":true},\"Announcements\":{\".read\":true,\"$id\":{\".write\":true,\".validate\":\"newData.child('text').isString() && newData.child('text').val().length <= 180 && newData.child('by').isString() && newData.child('by').val().length <= 16\"}},\"Games\":{\".read\":true,\"$u\":{\".write\":true,\".validate\":\"newData.hasChildren(['t','blocks','ts']) && newData.child('t').isString() && newData.child('t').val().length <= 24 && newData.child('blocks').isString() && newData.child('blocks').val().length <= 20000 && (!newData.child('script').exists() || (newData.child('script').isString() && newData.child('script').val().length <= 4000))\"}},\"Devdates\":{\".read\":true,\".write\":true},\"Reports\":{\".read\":true,\".write\":true},\"Clans\":{\".read\":true,\".write\":true},\"ClanChat\":{\".read\":true,\".write\":true},\"Payments\":{\".read\":true,\".write\":true},\"InboxPlayer\":{\".read\":true,\".write\":true},\"InboxStaff\":{\".read\":true,\".write\":true},\"StaffConversations\":{\".read\":true,\".write\":true},\"Dm\":{\".read\":true,\".write\":true},\"Warnings\":{\".read\":true,\".write\":true},\"Mutes\":{\".read\":true,\".write\":true},\"Settings\":{\".read\":true,\".write\":true},\"ClanInvites\":{\".read\":true,\".write\":true},\"Config\":{\".read\":true,\".write\":true},\"Welcome\":{\".read\":true,\".write\":true},\"Connect\":{\".read\":true,\".write\":true},\"Lb\":{\".read\":true,\".write\":true},\"Lbb\":{\".read\":true,\".write\":true},\"Verifying codes\":{\".read\":true,\".write\":true},\"Verified\":{\".read\":true,\".write\":true},\"ChatOK\":{\".read\":true,\".write\":true}}}}";
+const RULES="{\"rules\":{\".read\":false,\".write\":false,\"BloxZ\":{\"Users\":{\"$u\":{\".read\":true,\".write\":\"!data.exists()\",\".validate\":\"newData.hasChildren(['username','salt','hash']) && newData.child('username').isString() && newData.child('username').val().length <= 16 && newData.child('hash').val().length === 64 && newData.child('salt').val().length === 32\",\"role\":{\".write\":true,\".validate\":\"newData.val() === 'player' || newData.val() === 'helper' || newData.val() === 'mod' || newData.val() === 'developer' || newData.val() === 'admin' || newData.val() === 'owner'\"}}},\"Chat\":{\".read\":true,\"$id\":{\".write\":\"!data.exists() && newData.exists()\",\".validate\":\"newData.child('text').isString() && newData.child('text').val().length <= 160 && newData.child('name').isString() && newData.child('name').val().length <= 16\"},\".indexOn\":[\"ch\"]},\"Online\":{\".read\":true,\"$n\":{\".write\":true}},\"Rooms\":{\".read\":true,\"$r\":{\"$n\":{\".write\":true}}},\"Bans\":{\".read\":true,\".write\":true},\"Kicks\":{\".read\":true,\".write\":true},\"Requests\":{\".read\":true,\".write\":true},\"Friends\":{\".read\":true,\".write\":true},\"FriendReq\":{\".read\":true,\".write\":true},\"Roles\":{\".read\":true,\".write\":true},\"Announcements\":{\".read\":true,\"$id\":{\".write\":true,\".validate\":\"newData.child('text').isString() && newData.child('text').val().length <= 180 && newData.child('by').isString() && newData.child('by').val().length <= 16\"}},\"Games\":{\".read\":true,\"$u\":{\".write\":true,\".validate\":\"newData.hasChildren(['t','blocks','ts']) && newData.child('t').isString() && newData.child('t').val().length <= 24 && newData.child('blocks').isString() && newData.child('blocks').val().length <= 20000 && (!newData.child('script').exists() || (newData.child('script').isString() && newData.child('script').val().length <= 4000))\"}},\"Devdates\":{\".read\":true,\".write\":true},\"Reports\":{\".read\":true,\".write\":true},\"Clans\":{\".read\":true,\".write\":true},\"ClanChat\":{\".read\":true,\".write\":true},\"Payments\":{\".read\":true,\".write\":true},\"InboxPlayer\":{\".read\":true,\".write\":true},\"InboxStaff\":{\".read\":true,\".write\":true},\"StaffConversations\":{\".read\":true,\".write\":true},\"Dm\":{\".read\":true,\".write\":true},\"Warnings\":{\".read\":true,\".write\":true},\"Mutes\":{\".read\":true,\".write\":true},\"Settings\":{\".read\":true,\".write\":true},\"ClanInvites\":{\".read\":true,\".write\":true},\"Config\":{\".read\":true,\".write\":true},\"Welcome\":{\".read\":true,\".write\":true},\"Connect\":{\".read\":true,\".write\":true},\"Lb\":{\".read\":true,\".write\":true},\"Lbb\":{\".read\":true,\".write\":true},\"Verifying codes\":{\".read\":true,\".write\":true},\"Verified\":{\".read\":true,\".write\":true},\"ChatOK\":{\".read\":true,\".write\":true},\"Used codes\":{\".read\":true,\".write\":true}}}}";
 $('rulX').onclick=()=>$('rulM').classList.add('hide');$('rulC').onclick=()=>{$('rulT').select();try{navigator.clipboard.writeText(RULES)}catch(e){document.execCommand('copy')}$('rulC').textContent='Copied!'};
 $('reqX').onclick=()=>$('reqM').classList.add('hide');$('reqBtn').onclick=openReq;
 function staffSetup(){if(staffOff){staffOff();staffOff=null}$('reqBtn').hidden=true;if(!db||!NAME||(ROLE!=='owner'&&ROLE!=='admin'))return;const r=db.ref('requests'),f=s=>{reqs={};const v=s.val()||{};for(const id in v)if(ROLE==='owner'||v[id].to===ROLE)reqs[id]=v[id];const n=Object.keys(reqs).length;$('reqBtn').hidden=!n;$('reqBtn').textContent='📋 Requests ('+n+')'};r.on('value',f);staffOff=()=>r.off('value',f)}
@@ -7376,7 +7376,7 @@ try{refresh()}catch(e){}
 const V='v3.5.0',VD='19 Dec 2026';
 const SL=[
  {cm:1,e:'🛡️',t:'VERIFY ACCOUNT',d:'Verify your account! Email dxb.gamer.2014@gmail.com with your name to get a personal code, then enter it in 🔑 CODE while you are online.',b:'⚙ How to verify',c:['#1e88e5','#0d1b3a'],go:()=>{try{showTab('set')}catch(e){}}},
- {cm:1,e:'✅',t:'Get the Verified badge',d:'Want the ✅ next to your name in chat? Email dxb.gamer.2014@gmail.com and you will get a personal one-time code to enter in 🔑 CODE.',b:'✉ Email for the badge',c:['#43a047','#0b2a12'],go:()=>{try{BZVER.mail('badge')}catch(e){}}},
+ {cm:1,e:'✔️',t:'Get the Verified badge',d:'Want the ✔️ next to your name in chat? Email dxb.gamer.2014@gmail.com and you will get a personal one-time code to enter in 🔑 CODE.',b:'✉ Email for the badge',c:['#43a047','#0b2a12'],go:()=>{try{BZVER.mail('badge')}catch(e){}}},
  {cm:1,e:'🛠️',t:'Apply for Staff',d:'Want to help run BloxZ? Email DXB.gamer.2014@gmail.com with your username, why you want to be staff and your age.',b:'✉ Apply by email',c:['#ff7043','#3e1208'],go:()=>{try{BZVER.mail('staff')}catch(e){}}},
  {e:'🌴',t:'NEW: 99 Nights in a SANDY OASIS!',d:'Survive 99 nights in the desert with your friends. Chop palm trees, keep the campfire burning and stay in the light. Glowing eyes watch from the dunes, and the Deer hunts anyone in the dark… play with sound!',b:'🔥 Play 99 Nights',c:['#e0a040','#3a1a05'],go:()=>launch('forest')},
  {e:'⛏️',t:'STEAL A BLOCK!',d:'Buy ore monsters on the Ore Road, keep them in your base for cash every second, lock your base and steal better ores from other players!',b:'▶ Play Steal a Block',c:['#ffb300','#4e342e'],go:()=>launch('steal')},
@@ -7513,7 +7513,7 @@ home.insertAdjacentHTML('beforeend',`<div id="bzLog">${Array.from({length:10},(_
  <div class="hd"><span style="font-size:42px">🛠️</span><div><div class="dt">INDEV LOG · 📅 Indev date: 19 Dec 2026</div><div class="vv">v3.5.0 UPDATE</div></div><span class="tag">NEW!</span></div>
  <div class="gh"><div class="ghi">🐙</div><div class="ght"><b>Help build BloxZ on GitHub!</b><span>Have an idea for a new game or feature? Suggest it on our official GitHub repo. You can even download your own BloxZ Offline package there and play without internet!</span><small>© Pixlect Studios · BloxZ is copyright protected. All rights reserved.</small></div><a class="ghb" href="${REPO}" target="_blank" rel="noopener noreferrer">🐙 Visit our GitHub Repo</a></div>
  <h4>🚀 New in v3.5.0 <small style="color:#c9c3ff">· v3.4.1 merged in</small></h4>
- <div class="cs"><div class="cd" style="background:linear-gradient(135deg,#1e88e5,#0d47a1)"><i class="e">🛡️</i><b>Verify to Chat</b><span>To keep chat safe, accounts now verify before they can send messages: email dxb.gamer.2014@gmail.com or enter your chat code in 🔑 CODE. Staff never need to verify.</span></div><div class="cd" style="background:linear-gradient(135deg,#43a047,#1b5e20)"><i class="e">✅</i><b>Verified Badge</b><span>Email dxb.gamer.2014@gmail.com to get the ✅ Verified badge next to your name in chat. You get a personal one-time code to enter in 🔑 CODE.</span></div><div class="cd" style="background:linear-gradient(135deg,#b71c1c,#1a0000)"><i class="e">🌴</i><b>99 Nights in a Sandy Oasis</b><span>The forest is now a SANDY OASIS with palm trees, cacti, dunes and a pond, and it got way scarier: pitch-black nights, glowing eyes watching from the palms, wind, whispers, thunder and lightning, a heartbeat when the Deer is close, and a jumpscare when it catches you. Play with sound!</span></div><div class="cd" style="background:linear-gradient(135deg,#8e24aa,#4a148c)"><i class="e">🏠</i><b>Cleaner Home Page</b><span>The home page is less crowded: the extra New Games row is gone. New games still show in the slider and the Indev Log.</span></div><div class="cd" style="background:linear-gradient(135deg,#26c6da,#00838f)"><i class="e">💬</i><b>Chat Fixed</b><span>Signed-in players no longer see "Pick a name first" when they press T or Enter to chat, or Tab for the player list, even right after refreshing the page.</span></div><div class="cd" style="background:linear-gradient(135deg,#7c4dff,#311b92)"><i class="e">⏸️</i><b>P to Pause</b><span>Press P to open and close the pause menu. Esc now only frees your mouse, so it never pauses your game by accident.</span></div><div class="cd" style="background:linear-gradient(135deg,#43e97b,#16a085)"><i class="e">🎮</i><b>Controller Play</b><span>Plug in or connect an Xbox, PlayStation or Switch controller on computer, phone or iPad. Same buttons as Roblox, and a guide pops up to show you.</span></div><div class="cd" style="background:linear-gradient(135deg,#ff8f00,#e65100)"><i class="e">📱</i><b>Tidy Touch Buttons</b><span>On phones and iPads the buttons no longer cover each other, chat sits in the top bar and your game stats are back, in portrait and landscape.</span></div></div>
+ <div class="cs"><div class="cd" style="background:linear-gradient(135deg,#1e88e5,#0d47a1)"><i class="e">🛡️</i><b>Verify to Chat</b><span>To keep chat safe, accounts now verify before they can send messages: email dxb.gamer.2014@gmail.com or enter your chat code in 🔑 CODE. Staff never need to verify.</span></div><div class="cd" style="background:linear-gradient(135deg,#43a047,#1b5e20)"><i class="e">✔️</i><b>Verified Badge</b><span>Email dxb.gamer.2014@gmail.com to get the ✔️ Verified badge next to your name in chat. You get a personal one-time code to enter in 🔑 CODE.</span></div><div class="cd" style="background:linear-gradient(135deg,#b71c1c,#1a0000)"><i class="e">🌴</i><b>99 Nights in a Sandy Oasis</b><span>The forest is now a SANDY OASIS with palm trees, cacti, dunes and a pond, and it got way scarier: pitch-black nights, glowing eyes watching from the palms, wind, whispers, thunder and lightning, a heartbeat when the Deer is close, and a jumpscare when it catches you. Play with sound!</span></div><div class="cd" style="background:linear-gradient(135deg,#8e24aa,#4a148c)"><i class="e">🏠</i><b>Cleaner Home Page</b><span>The home page is less crowded: the extra New Games row is gone. New games still show in the slider and the Indev Log.</span></div><div class="cd" style="background:linear-gradient(135deg,#26c6da,#00838f)"><i class="e">💬</i><b>Chat Fixed</b><span>Signed-in players no longer see "Pick a name first" when they press T or Enter to chat, or Tab for the player list, even right after refreshing the page.</span></div><div class="cd" style="background:linear-gradient(135deg,#7c4dff,#311b92)"><i class="e">⏸️</i><b>P to Pause</b><span>Press P to open and close the pause menu. Esc now only frees your mouse, so it never pauses your game by accident.</span></div><div class="cd" style="background:linear-gradient(135deg,#43e97b,#16a085)"><i class="e">🎮</i><b>Controller Play</b><span>Plug in or connect an Xbox, PlayStation or Switch controller on computer, phone or iPad. Same buttons as Roblox, and a guide pops up to show you.</span></div><div class="cd" style="background:linear-gradient(135deg,#ff8f00,#e65100)"><i class="e">📱</i><b>Tidy Touch Buttons</b><span>On phones and iPads the buttons no longer cover each other, chat sits in the top bar and your game stats are back, in portrait and landscape.</span></div></div>
  <h4>🎮 New games <small style="color:#c9c3ff">· tap to play!</small></h4>
  <div class="gm"><button data-g="forest">🌴 99 NIGHTS IN A SANDY OASIS</button><button data-g="steal">⛏ STEAL A BLOCK</button></div>
   <h4>✨ What's new in v3.4.0</h4>
@@ -9951,11 +9951,11 @@ setInterval(function(){if(!document.body||!document.body.classList.contains('bzI
 <script data-q="19" id="bzVerify">/* ===== v3.5.0 CHAT VERIFICATION + VERIFIED BADGE =====
    • To send chat messages you need to be verified for chat. Staff (any rank above player) never need it.
    • Get chat access: email dxb.gamer.2014@gmail.com, or enter the shared chat code (the owner knows it) in CODE.
-     Chat access does NOT give the ✅ Verified badge.
-   • The ✅ Verified badge: email dxb.gamer.2014@gmail.com. The owner makes a personal one-time code
+     Chat access does NOT give the ✔️ Verified badge.
+   • The ✔️ Verified badge: email dxb.gamer.2014@gmail.com. The owner makes a personal one-time code
      (owner chat command /vcode, or by hand in the database under BloxZ › Verifying codes) and emails it.
      Entering it in CODE gives the badge (and chat access). A code can only be used once.
-   Database (all under BloxZ):  ChatOK/<name> = true · Verified/<name> = {code, at} · Verifying codes/<CODE> = {made} → {used:true, by, at} */
+   Database (all under BloxZ):  ChatOK/<name> = true · Verified/<name> = {code, at} · Verifying codes/<CODE> = {type:'chat'|'verify', made} · Used codes/<CODE> = {type, by, at} */
 (function(){
 'use strict';
 const EMAIL='dxb.gamer.2014@gmail.com',UNIH='de8b922e8680b27368ca0142292aacb110b6a0589146457b031b9cca101d89cf'; // the shared chat code, stored only as a SHA-256 hash
@@ -9996,7 +9996,7 @@ function card(){if(document.getElementById('bzVerM'))return;const d=document.cre
  <p style="margin:0 0 12px;color:#b8c0d0;line-height:1.45">${guest()?'Guests can\'t chat. <b>Sign up</b> for a BloxZ account first, then verify it.':'To keep BloxZ chat safe, new accounts need to be verified before they can send messages.'}</p>
  <div style="background:#0e121a;border:1px solid #2c3448;border-radius:12px;padding:10px 12px;margin-bottom:10px"><b>1. Email us</b><br><span style="color:#b8c0d0">Send your BloxZ username to</span> <a href="mailto:${EMAIL}" data-mail="chat" style="color:#7cc4ff;font-weight:800">${EMAIL}</a><br>${SAY()}${CPB}</div>
  <div style="background:#0e121a;border:1px solid #2c3448;border-radius:12px;padding:10px 12px;margin-bottom:12px"><b>2. Or enter a code</b><br><span style="color:#b8c0d0">Open <b>🔑 CODE</b> in the side menu and type the chat code you were given.</span></div>
- <p style="margin:0 0 12px;color:#8a93a6;font-size:12px">Being able to chat does not give the ✅ Verified badge. For the badge, email <a href="mailto:${EMAIL}" data-mail="badge" style="color:#7cc4ff">${EMAIL}</a>.</p>
+ <p style="margin:0 0 12px;color:#8a93a6;font-size:12px">Being able to chat does not give the ✔️ Verified badge. For the badge, email <a href="mailto:${EMAIL}" data-mail="badge" style="color:#7cc4ff">${EMAIL}</a>.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="mailto:${EMAIL}" data-mail="chat" style="flex:1;text-align:center;background:#1e88e5;color:#fff;border-radius:10px;padding:10px;font-weight:900;text-decoration:none">✉ Email to verify</a><button type="button" data-c style="flex:1;border:0;border-radius:10px;padding:10px;font-weight:900;background:#ffb300;color:#000;cursor:pointer">🔑 Enter a code</button><button type="button" data-x style="flex:1;border:0;border-radius:10px;padding:10px;font-weight:900;background:#2a2e38;color:#fff;cursor:pointer">Close</button></div></div>`;
  document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.remove();else if(e.target.closest('[data-c]')){d.remove();try{openCode()}catch(x){}}})}
 window.BZVER.card=card;window.BZVER.mail=k=>{location.href=mailURL(k)};
@@ -10004,51 +10004,140 @@ window.BZVER.card=card;window.BZVER.mail=k=>{location.href=mailURL(k)};
 if(typeof sendChat==='function'){const _sc=sendChat;sendChat=async function(){try{const el=$('chI'),t=(el&&el.value||'').trim();if(t&&t[0]!=='/'&&!canChat()){el.value='';try{sys('🛡️ Verify your account to chat: email '+EMAIL+' or enter a code in 🔑 CODE.')}catch(e){}card();return}}catch(e){}return _sc.apply(this,arguments)}}
 /* show a note in the chat box for people who still need to verify */
 function syncUI(){const i=document.getElementById('chI');if(i&&!canChat())i.placeholder='🛡️ Verify your account to chat (see Settings)';else if(i&&i.placeholder.startsWith('🛡️'))i.placeholder='';
- const st=document.getElementById('bzVerSt');if(st&&window.BZ_OFFLINE){st.innerHTML=VER.badge?'✅ Verified':'Not verified yet';return}if(st)st.innerHTML=guest()?'Guests can\'t chat: sign up first.':staff()?'✅ You are staff: no verification needed.':VER.badge?'✅ Verified badge · you can chat':VER.chat?'💬 You can chat (no Verified badge yet)':'🛡️ Not verified: you can\'t send chat messages yet'}
+ const st=document.getElementById('bzVerSt');if(st&&window.BZ_OFFLINE){st.innerHTML=VER.badge?'✔️ Verified':'Not verified yet';return}if(st)st.innerHTML=guest()?'Guests can\'t chat: sign up first.':staff()?'✅ You are staff: no verification needed.':VER.badge?'✔️ Verified badge · you can chat':VER.chat?'💬 You can chat (no Verified badge yet)':'🛡️ Not verified: you can\'t send chat messages yet'}
 setInterval(syncUI,1500);
 /* ---------- Settings ---------- */
 function addSettings(){const t=document.getElementById('t-set');if(!t||document.getElementById('bzVerSet'))return;
- if(window.BZ_OFFLINE){t.insertAdjacentHTML('beforeend',`<div id="bzVerSet" style="margin-top:14px;padding:12px;border:1px solid #2f3a52;border-radius:12px;background:rgba(20,26,40,.5)"><b>✅ Verified badge</b><br><small id="bzVerSt" style="opacity:.85"></small><p style="margin:8px 0 0">Email <a href="mailto:${EMAIL}" data-mail="badge" style="color:#7cc4ff;font-weight:800">${EMAIL}</a> with your name. You'll get a personal code: enter it in <b>🔑 CODE</b> while you have a stable internet connection. Each code works once.</p>${SAY()}${CPB}</div>`);syncUI();return}
+ if(window.BZ_OFFLINE){t.insertAdjacentHTML('beforeend',`<div id="bzVerSet" style="margin-top:14px;padding:12px;border:1px solid #2f3a52;border-radius:12px;background:rgba(20,26,40,.5)"><b>✔️ Verified badge</b><br><small id="bzVerSt" style="opacity:.85"></small><p style="margin:8px 0 0">Email <a href="mailto:${EMAIL}" data-mail="badge" style="color:#7cc4ff;font-weight:800">${EMAIL}</a> with your name. You'll get a personal code: enter it in <b>🔑 CODE</b> while you have a stable internet connection. Each code works once.</p>${SAY()}${CPB}</div>`);syncUI();return}
  t.insertAdjacentHTML('beforeend',`<div id="bzVerSet" style="margin-top:14px;padding:12px;border:1px solid #2f3a52;border-radius:12px;background:rgba(20,26,40,.5)"><b>🛡️ Chat verification</b><br><small id="bzVerSt" style="opacity:.85"></small>
  <p style="margin:8px 0 4px">To chat, email <a href="mailto:${EMAIL}" data-mail="chat" style="color:#7cc4ff;font-weight:800">${EMAIL}</a> with your BloxZ username, or enter your chat code in <b>🔑 CODE</b>.</p>
- <p style="margin:4px 0 0">✅ <b>Verified badge:</b> email <a href="mailto:${EMAIL}" data-mail="badge" style="color:#7cc4ff;font-weight:800">${EMAIL}</a>. You'll get a personal code to enter in 🔑 CODE${hasDb()?'':' (needs an internet connection)'}. Being able to chat doesn't give the badge.</p>${SAY()}${CPB}</div>`);syncUI()}
+ <p style="margin:4px 0 0">✔️ <b>Verified badge:</b> email <a href="mailto:${EMAIL}" data-mail="badge" style="color:#7cc4ff;font-weight:800">${EMAIL}</a>. You'll get a personal code to enter in 🔑 CODE${hasDb()?'':' (needs an internet connection)'}. Being able to chat doesn't give the badge.</p>${SAY()}${CPB}</div>`);syncUI()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addSettings);else addSettings();setTimeout(addSettings,1500);
-/* ---------- CODE: the chat code and the one-time Verified badge codes ---------- */
+/* ---------- CODE: the shared chat code and one-time codes ----------
+   Verifying codes/<CODE> = {type:'chat'|'verify', made}
+     chat   = can chat only (no tick)
+     verify = can chat + the ✔️ Verified badge
+   When a code is used it is marked used, copied to Used codes/<CODE> (so "already used" still works),
+   and deleted from Verifying codes 5 seconds later. */
 const clean=c=>String(c||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
+const tOf=v=>(v&&typeof v==='object'&&v.type==='chat')?'chat':'verify';
+const RT='https://racing-gamer-giga-default-rtdb.firebaseio.com/BloxZ/';
+const restU=(path,c)=>RT+encodeURIComponent(path)+(c?'/'+encodeURIComponent(c):'')+'.json';
+function grant(type,C){if(type==='chat'){VER.chat=true;cacheSave();$('codeM').classList.add('hide');info('💬 You can chat now!','Your account can send chat messages. This code does not give the ✔️ Verified badge.')}
+ else{VER.badge=true;VER.chat=true;cacheSave();$('codeM').classList.add('hide');info('✔️ You are Verified!','The ✔️ Verified badge now shows next to your name in chat, and you can chat.')}}
 async function tryVerify(){const box=$('codeIn'),msg=$('codeMsg'),raw=(box&&box.value||'').trim(),C=clean(raw);if(!C)return false;
  const say=(t,ok)=>{if(msg){msg.textContent=t;msg.style.color=ok?'#7cff9e':'#ff8a80'}};
  if(await sha(C)===UNIH){if(guest()){say('Sign up for a BloxZ account first, then enter this code.');return true}
   VER.chat=true;cacheSave();if(hasDb())try{db.ref('chatOK/'+key()).set(true)}catch(e){}
-  $('codeM').classList.add('hide');info('💬 You can chat now!','Your account can send chat messages. This code does not give the ✅ Verified badge: email '+EMAIL+' for that.');return true}
+  $('codeM').classList.add('hide');info('💬 You can chat now!','Your account can send chat messages. This code does not give the ✔️ Verified badge.');return true}
+ const me=key();
+ const usedMsg=u=>{if(u&&u.by===me){say('You already used this code.',true);if(tOf(u)==='chat')VER.chat=true;else{VER.badge=true;VER.chat=true}cacheSave()}else say('This code was already used.')};
+ /* ---- offline file: talk to the database over the internet ---- */
  if(!hasDb()){if(!window.BZ_OFFLINE)return false;
   if(guest()){say('Pick a name first, then enter this code.');return true}
-  if(!navigator.onLine){say('Badge codes need an internet connection.');return true}
-  const U='https://racing-gamer-giga-default-rtdb.firebaseio.com/BloxZ/'+encodeURIComponent('Verifying codes')+'/'+encodeURIComponent(C)+'.json',me=key();
-  try{const r=await fetch(U,{headers:{'X-Firebase-ETag':'true'},cache:'no-store'});const tag=r.headers.get('ETag'),v=await r.json();
-   if(v===null)return false;
-   if(v&&v.used){say(v.by===me?'You already used this code: your badge is on.':'This code was already used.');if(v.by===me){VER.badge=true;cacheSave()}return true}
-   const w=await fetch(U,{method:'PUT',headers:{'if-match':tag||'*'},body:JSON.stringify({used:true,by:me,at:Date.now(),made:(v&&v.made)||null,off:1})});
+  if(!navigator.onLine){say('Codes need an internet connection.');return true}
+  try{const r=await fetch(restU('Verifying codes',C),{headers:{'X-Firebase-ETag':'true'},cache:'no-store'});const tag=r.headers.get('ETag'),v=await r.json();
+   if(v===null){const u=await (await fetch(restU('Used codes',C),{cache:'no-store'})).json();if(u===null)return false;usedMsg(u);return true}
+   if(v&&v.used){usedMsg(v);return true}
+   const type=tOf(v),rec={type,used:true,by:me,at:Date.now(),made:(v&&v.made)||null,off:1};
+   const w=await fetch(restU('Verifying codes',C),{method:'PUT',headers:{'if-match':tag||'*'},body:JSON.stringify(rec)});
    if(w.status===412){say('This code was already used.');return true}if(!w.ok){say('Could not check that code. Try again with a stable connection.');return true}
-   fetch('https://racing-gamer-giga-default-rtdb.firebaseio.com/BloxZ/Verified/'+encodeURIComponent(me)+'.json',{method:'PUT',body:JSON.stringify({code:C,at:Date.now(),off:1})}).catch(()=>{});
-   VER.badge=true;cacheSave();$('codeM').classList.add('hide');info('✅ You are Verified!','Your ✅ Verified badge is on.');return true}
-  catch(e){say('Could not reach the server. Badge codes need a stable connection.');return true}}
- let snap=null;try{snap=await db.ref('verifying codes/'+C).once('value')}catch(e){return false}
- const v=snap&&snap.val?snap.val():null;if(v===null||v===undefined)return false; // not a verification code: let the other codes try
+   fetch(restU('Used codes',C),{method:'PUT',body:JSON.stringify({type,by:me,at:Date.now()})}).catch(()=>{});
+   if(type==='verify')fetch(restU('Verified',me),{method:'PUT',body:JSON.stringify({code:C,at:Date.now(),off:1})}).catch(()=>{});
+   setTimeout(()=>{fetch(restU('Verifying codes',C),{method:'DELETE'}).catch(()=>{})},5000);
+   grant(type,C);return true}
+  catch(e){say('Could not reach the server. Codes need a stable connection.');return true}}
+ /* ---- online ---- */
+ let v=null;try{const s=await db.ref('verifying codes/'+C).once('value');v=s&&s.val?s.val():null}catch(e){return false}
+ if(v===null||v===undefined){let u=null;try{const s=await db.ref('used codes/'+C).once('value');u=s&&s.val?s.val():null}catch(e){}
+  if(u===null||u===undefined)return false; // not one of these codes: let the other codes try
+  if(guest()){say('Sign up for a BloxZ account first, then enter this code.');return true}usedMsg(u);return true}
  if(guest()){say('Sign up for a BloxZ account first, then enter this code.');return true}
- if(v&&typeof v==='object'&&v.used){say(v.by===key()?'You already used this code: your badge is on.':'This code was already used.');if(v.by===key()){VER.badge=true;VER.chat=true;cacheSave()}return true}
- const me=key();let won=false;
- try{const r=await db.ref('verifying codes/'+C).transaction(cur=>{if(cur===null)return cur;if(cur&&typeof cur==='object'&&cur.used)return;return {used:true,by:me,at:Date.now(),made:(cur&&cur.made)||null}});won=!!(r&&r.committed&&r.snapshot&&r.snapshot.val()&&r.snapshot.val().by===me)}
- catch(e){try{await db.ref('verifying codes/'+C).set({used:true,by:me,at:Date.now()});won=true}catch(x){say('Could not check that code. Try again.');return true}}
+ if(v&&typeof v==='object'&&v.used){usedMsg(v);return true}
+ const type=tOf(v);let won=false;
+ try{const r=await db.ref('verifying codes/'+C).transaction(cur=>{if(cur===null)return cur;if(cur&&typeof cur==='object'&&cur.used)return;return {type:tOf(cur),used:true,by:me,at:Date.now(),made:(cur&&cur.made)||null}});won=!!(r&&r.committed&&r.snapshot&&r.snapshot.val()&&r.snapshot.val().by===me)}
+ catch(e){try{await db.ref('verifying codes/'+C).set({type,used:true,by:me,at:Date.now()});won=true}catch(x){say('Could not check that code. Try again.');return true}}
  if(!won){say('This code was already used.');return true}
- try{await db.ref('verified/'+me).set({code:C,at:Date.now()})}catch(e){}try{db.ref('chatOK/'+me).set(true)}catch(e){}
- VER.badge=true;VER.chat=true;cacheSave();$('codeM').classList.add('hide');info('✅ You are Verified!','The ✅ Verified badge now shows next to your name in chat, and you can chat.');return true}
+ try{db.ref('used codes/'+C).set({type,by:me,at:Date.now()})}catch(e){}
+ try{db.ref('chatOK/'+me).set(true)}catch(e){}
+ if(type==='verify')try{await db.ref('verified/'+me).set({code:C,at:Date.now()})}catch(e){}
+ setTimeout(()=>{try{db.ref('verifying codes/'+C).remove()}catch(e){}},5000);
+ grant(type,C);return true}
 const ok=$('codeOk'),inp=$('codeIn');if(ok&&inp){const before=ok.onclick;const run=async()=>{if(await tryVerify())return;if(before)before()};ok.onclick=run;inp.onkeydown=e=>{if(e.key==='Enter')run()}}
-/* ---------- owner: make one-time badge codes ---------- */
+/* ---------- owner: the V-codes popup ---------- */
+const A32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const rndCode=type=>{let c=type==='chat'?'BZC-':'BZV-';for(let j=0;j<6;j++)c+=A32[Math.floor(Math.random()*A32.length)];return c};
+async function makeCode(type,C){C=clean(C)||rndCode(type);if(C.length<3)throw 'Codes need at least 3 letters or numbers.';
+ const s=await db.ref('verifying codes/'+C).once('value');if(s&&s.val&&s.val()!==null)throw C+' already exists.';
+ await db.ref('verifying codes/'+C).set({type,made:Date.now()});return C}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const VC={type:'verify',timer:0,del:{}};
+function vcPopup(){if(document.getElementById('bzVcM'))return;
+ if(!document.getElementById('bzVcCss'))document.head.insertAdjacentHTML('beforeend',`<style id="bzVcCss">
+#bzVcM{position:fixed;inset:0;z-index:2147482100;background:rgba(4,6,12,.74);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;font:600 14px Inter,system-ui,sans-serif;color:#fff}
+#bzVcM .bx{width:min(560px,100%);max-height:min(88vh,720px);display:flex;flex-direction:column;background:linear-gradient(165deg,#1d2436,#12161f);border:1px solid #33405c;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.65);overflow:hidden}
+#bzVcM .hd{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #263049}
+#bzVcM .hd .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#7c4dff,#3d1fb3)}
+#bzVcM h2{margin:0;font-size:19px}#bzVcM .hd small{color:#9aa4ba;display:block;font-weight:600}
+#bzVcM .x{margin-left:auto;border:0;background:#262d3f;color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer}
+#bzVcM .mk{padding:14px 18px;border-bottom:1px solid #263049;display:grid;gap:10px}
+#bzVcM .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1119;border:1px solid #2a3348;border-radius:12px;padding:4px}
+#bzVcM .seg button{border:0;border-radius:9px;padding:9px 6px;background:transparent;color:#b8c0d0;font-weight:900;cursor:pointer;font-size:13px}
+#bzVcM .seg button.on[data-t=chat]{background:#1e88e5;color:#fff}#bzVcM .seg button.on[data-t=verify]{background:#2e7d32;color:#fff}
+#bzVcM .row{display:flex;gap:8px}#bzVcM input{flex:1;min-width:0;background:#0d1119;border:1px solid #2a3348;border-radius:10px;padding:10px 12px;color:#fff;font:800 15px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.5px}
+#bzVcM input:focus{outline:2px solid #7c4dff;border-color:transparent}
+#bzVcM input::placeholder{text-transform:none;letter-spacing:0;font:600 14px Inter,system-ui,sans-serif;color:#6f7890}
+#bzVcM .b{border:0;border-radius:10px;padding:10px 14px;font-weight:900;cursor:pointer;white-space:nowrap}
+#bzVcM .b.go{background:#ffb300;color:#000}#bzVcM .b.rd{background:#262d3f;color:#fff}
+#bzVcM .msg{min-height:18px;font-size:12px;color:#9aa4ba}
+#bzVcM .ls{overflow:auto;padding:10px 12px 14px;display:grid;gap:8px}
+#bzVcM .it{display:flex;align-items:center;gap:10px;background:#0f141e;border:1px solid #263049;border-radius:12px;padding:9px 10px;transition:opacity .4s,transform .4s}
+#bzVcM .it.used{border-color:#2e7d32;background:linear-gradient(90deg,rgba(46,125,50,.22),#0f141e)}
+#bzVcM .it.gone{opacity:0;transform:translateX(30px)}
+#bzVcM .cd{font:900 15px ui-monospace,Consolas,monospace;letter-spacing:.5px}
+#bzVcM .pl{font-size:11px;font-weight:900;border-radius:999px;padding:3px 8px;white-space:nowrap}
+#bzVcM .pl.chat{background:rgba(30,136,229,.2);color:#7cc4ff}#bzVcM .pl.verify{background:rgba(46,125,50,.25);color:#8de08f}
+#bzVcM .st{font-size:12px;color:#9aa4ba;flex:1;min-width:0}#bzVcM .it.used .st{color:#9cf09f}
+#bzVcM .sm{border:0;background:#262d3f;color:#fff;border-radius:8px;padding:6px 9px;cursor:pointer;font-weight:900}
+#bzVcM .em{text-align:center;color:#7b859b;padding:26px 10px}
+#bzVcM .tabs{display:flex;gap:6px;padding:10px 18px 0}#bzVcM .tabs span{font-size:12px;color:#9aa4ba}
+</style>`);
+ const d=document.createElement('div');d.id='bzVcM';d.setAttribute('role','dialog');d.setAttribute('aria-label','Verification codes');
+ d.innerHTML=`<div class="bx"><div class="hd"><div class="ic">🔐</div><div><h2>Verification codes</h2><small>Make a code, send it to the player. Used codes delete themselves after 5 seconds.</small></div><button class="x" type="button" aria-label="Close" data-x>✕</button></div>
+ <div class="mk"><div class="seg" role="radiogroup" aria-label="Code type"><button type="button" data-t="chat" role="radio">💬 Chat only</button><button type="button" data-t="verify" role="radio">✔️ Chat + Verified</button></div>
+ <div class="row"><input id="bzVcIn" maxlength="24" placeholder="Type your own code, or leave empty" aria-label="Your own code" autocomplete="off" spellcheck="false"><button class="b rd" type="button" data-rnd title="Random code">🎲</button><button class="b go" type="button" data-mk>➕ Make code</button></div>
+ <div class="msg" id="bzVcMsg">💬 Chat only: the player can chat, no tick. ✔️ Chat + Verified: chat and the ✔️ badge.</div></div>
+ <div class="tabs"><span id="bzVcCount">Loading…</span></div><div class="ls" id="bzVcLs"><div class="em">Loading codes…</div></div></div>`;
+ document.body.appendChild(d);
+ const setT=t=>{VC.type=t;d.querySelectorAll('.seg button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})};setT(VC.type);
+ const msg=(t,c)=>{const m=d.querySelector('#bzVcMsg');m.textContent=t;m.style.color=c||'#9aa4ba'};
+ const close=()=>{clearInterval(VC.timer);d.remove();removeEventListener('keydown',kd,true)};
+ const kd=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};addEventListener('keydown',kd,true);
+ const inp=d.querySelector('#bzVcIn');inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')d.querySelector('[data-mk]').click()});
+ const copy=(t,b)=>{const done=()=>{if(b){const o=b.textContent;b.textContent='✅';setTimeout(()=>b.textContent=o,1200)}};try{navigator.clipboard.writeText(t).then(done,()=>{})}catch(e){}};
+ d.addEventListener('click',async e=>{const t=e.target;
+  if(t===d||t.closest('[data-x]'))return close();
+  const sb=t.closest('.seg button');if(sb)return setT(sb.dataset.t);
+  if(t.closest('[data-rnd]')){inp.value=rndCode(VC.type);inp.focus();return}
+  if(t.closest('[data-mk]')){try{const C=await makeCode(VC.type,inp.value);inp.value='';msg((VC.type==='chat'?'💬 ':'✔️ ')+C+' is ready, and it\'s copied. Send it to the player.','#9cf09f');copy(C);load()}catch(x){msg('⚠️ '+x,'#ff8a80')}return}
+  const cp=t.closest('[data-cp]');if(cp)return copy(cp.dataset.cp,cp);
+  const dl=t.closest('[data-del]');if(dl){try{await db.ref('verifying codes/'+dl.dataset.del).remove()}catch(x){}load();return}});
+ async function load(){const ls=d.querySelector('#bzVcLs');if(!ls)return;let v={};try{const s=await db.ref('verifying codes').once('value');v=(s&&s.val&&s.val())||{}}catch(e){}
+  const ks=Object.keys(v).sort((a,b)=>((v[b]&&v[b].made)||0)-((v[a]&&v[a].made)||0)),free=ks.filter(k=>!(v[k]&&v[k].used)).length;
+  d.querySelector('#bzVcCount').textContent=ks.length?free+' waiting · '+(ks.length-free)+' just used':'No codes yet';
+  if(!ks.length){ls.innerHTML='<div class="em">No codes waiting.<br>Make one above, then send it to the player.</div>';return}
+  ls.innerHTML=ks.map(k=>{const x=v[k]||{},ty=tOf(x),u=!!x.used;
+   if(u&&!VC.del[k]){VC.del[k]=Date.now()+5000;setTimeout(()=>{try{db.ref('verifying codes/'+k).remove()}catch(e){}delete VC.del[k]},5000)}
+   const left=u?Math.max(0,Math.ceil(((VC.del[k]||Date.now())-Date.now())/1000)):0;
+   return `<div class="it${u?' used':''}${u&&left===0?' gone':''}"><span class="cd">${esc(k)}</span><span class="pl ${ty}">${ty==='chat'?'💬 Chat':'✔️ Verified'}</span><span class="st">${u?'✔ Used by <b>'+esc(x.by||'someone')+'</b> · deleting in '+left+'s':'⏳ Waiting to be used'}</span>${u?'':`<button class="sm" type="button" data-cp="${esc(k)}" title="Copy">📋</button><button class="sm" type="button" data-del="${esc(k)}" title="Delete">🗑</button>`}</div>`}).join('')}
+ load();VC.timer=setInterval(load,1000);setTimeout(()=>inp.focus(),50)}
+window.BZVER.codes=vcPopup;
 if(typeof cmd==='function'){const _c=cmd;cmd=async function(t){const p=String(t).slice(1).trim().split(/\s+/),k=(p[0]||'').toLowerCase();
- if(k==='vcode'||k==='vcodes'){if(ROLE!=='owner'){try{sys('Owner only')}catch(e){}return}if(!hasDb()){try{sys('Needs a connection')}catch(e){}return}
-  if(k==='vcode'){const n=Math.max(1,Math.min(10,+p[1]||1)),out=[];for(let i=0;i<n;i++){let c='BZV-';const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';for(let j=0;j<6;j++)c+=A[Math.floor(Math.random()*A.length)];out.push(c);try{await db.ref('verifying codes/'+c).set({made:Date.now()})}catch(e){}}
-   try{sys('✅ New Verified badge code'+(n>1?'s':'')+': '+out.join('  ·  ')+'  (each works once: email it to the player)')}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(out.join('\n'))}catch(e){}return}
-  try{const s=await db.ref('verifying codes').once('value'),v=s.val()||{},free=Object.keys(v).filter(c=>!(v[c]&&v[c].used)),used=Object.keys(v).filter(c=>v[c]&&v[c].used);sys('Unused badge codes ('+free.length+'): '+(free.join(' · ')||'none')+'  |  used: '+used.length)}catch(e){}return}
+ if(/^vcodes?(\.(chat|verify|verfiy|verified))?$/.test(k)){if(ROLE!=='owner'){try{sys('Owner only')}catch(e){}return}if(!hasDb()){try{sys('Needs a connection')}catch(e){}return}
+  if(k==='vcode'||k==='vcodes'){vcPopup();return}
+  const type=k.endsWith('.chat')?'chat':'verify',n=Math.max(1,Math.min(10,+p[1]||1)),out=[];
+  for(let i=0;i<n;i++){try{out.push(await makeCode(type,''))}catch(e){}}
+  try{sys((type==='chat'?'💬 Chat-only code':'✔️ Chat + Verified code')+(n>1?'s':'')+': '+out.join('  ·  ')+'  (each works once, then deletes itself)')}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(out.join('\n'))}catch(e){}return}
  return _c(t)}}
 })();
 </script>
