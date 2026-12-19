@@ -7077,7 +7077,7 @@ function open(){
  for(const k in keys)keys[k]=false;
  won=0;
  wrap=document.createElement('div');wrap.id='clWrap';wrap.innerHTML='<div class="clLoad">☁️ Loading CLOUDLINE…</div>';
- fr=document.createElement('iframe');fr.title='Cloudline - Sky Rail Rider';fr.setAttribute('allow','fullscreen; autoplay');fr.setAttribute('allowfullscreen','');
+ fr=document.createElement('iframe');fr.title='Cloudline - Sky Rail Rider';fr.setAttribute('allow','fullscreen; autoplay; gamepad');fr.setAttribute('allowfullscreen','');
  fr.onload=()=>{const l=wrap&&wrap.querySelector('.clLoad');if(l)l.remove();try{fr.contentWindow.focus()}catch(e){}};
  fr.srcdoc=source();wrap.appendChild(fr);document.body.appendChild(wrap);
  window.__bzOverlay=1;
@@ -7131,7 +7131,7 @@ function open(){
  if(window.BZ_OFFLINE)ld.innerHTML='🕵️ ATP: Among The People<small>ATP is a live game for 4 to 10 real players, so it needs the internet. Play it on the BloxZ website!</small>';
  else if(!h)ld.innerHTML='😕 ATP could not load<small>Please refresh the page and try again.</small>';
  else{
-  fr=document.createElement('iframe');fr.title='ATP - Among The People';fr.setAttribute('allow','autoplay; clipboard-write');
+  fr=document.createElement('iframe');fr.title='ATP - Among The People';fr.setAttribute('allow','autoplay; clipboard-write; gamepad');
   fr.onload=()=>{const l=wrap&&wrap.querySelector('.atpLd');if(l)l.remove();try{fr.contentWindow.focus()}catch(e){}};
   const inj='<script>window.BLOXZ_USER='+JSON.stringify(who()).replace(/</g,'\\u003c')+';<\/script>'+(window.BZATP_EXTRA||'');
   fr.srcdoc=h.replace('<head>','<head>'+inj);wrap.appendChild(fr);
@@ -7273,7 +7273,7 @@ function unlock(){
  const scr=ui.querySelector('.scr');
  if(DEPTH>=MAXD){scr.innerHTML='<div class="clDeep"><div style="font-size:72px;line-height:1">🏆</div><div style="font-size:34px;font-weight:900">MAX LOOP!</div><small style="font-weight:600;max-width:420px;opacity:.85">You are '+DEPTH+' iPads deep, the deepest BloxZ goes. Put the iPad away and head back out!</small></div><div class="bar" title="Lock"></div>';ui.querySelector('.bar').onclick=lockScreen;return}
  scr.innerHTML=`<div class="clWeb"><div class="url"><span>${host()}</span></div><div class="vp"></div><div class="ld">⏳ Opening BloxZ Offline…${DEPTH>=2?'<small>iPad inside '+(DEPTH+1)+' iPads! Every iPad runs a whole BloxZ, so it can get slow.</small>':''}</div></div><div class="bar" title="Lock"></div>`;
- const f=fr=document.createElement('iframe');f.title='BloxZ on the iPad';f.setAttribute('allow','autoplay; fullscreen');
+ const f=fr=document.createElement('iframe');f.title='BloxZ on the iPad';f.setAttribute('allow','autoplay; fullscreen; gamepad');
  f.name='bzclone|'+(DEPTH+1)+'|'+(window.BZ_PREFIX||'');
  f.onload=()=>{if(fr!==f)return;fitPad();const l=ui&&ui.querySelector('.clWeb .ld');if(l)l.remove();try{f.contentWindow.postMessage({clone:'who',name:String(DISP||NAME||'')},'*')}catch(e){}try{f.contentWindow.focus()}catch(e){}};
  ui.querySelector('.bar').onclick=()=>{killFrame();lockScreen()};
@@ -9708,7 +9708,9 @@ function addSettings(){const t=document.getElementById('t-set');if(!t||document.
  document.getElementById('bzPadSw').onchange=e=>setOn(e.target.checked,e.target.checked);document.getElementById('bzPadGuide').onclick=guide;syncSet()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addSettings);else addSettings();
 // ---------- reading the controller ----------
-function pad(){const ps=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];return ps.find(p=>p.connected&&p.mapping==='standard')||ps.find(p=>p.connected)||null}
+// some pages (an iframe without allow="gamepad", some school/managed browsers) block controllers: then getGamepads() throws, so stop asking
+let PAD_BLOCKED=false;
+function pad(){if(PAD_BLOCKED||!navigator.getGamepads)return null;let ps;try{ps=[...(navigator.getGamepads()||[])].filter(Boolean)}catch(e){PAD_BLOCKED=true;try{console.info('BloxZ: controllers are blocked on this page, Controller Play is off here.')}catch(x){}return null}return ps.find(p=>p.connected&&p.mapping==='standard')||ps.find(p=>p.connected)||null}
 let active=false,prev=[],held={},lastUse=0;
 addEventListener('gamepadconnected',e=>{tip('🎮 Controller connected');if(!CFG.on)setOn(true,true);else if(!CFG.guide)guide();syncSet()});
 addEventListener('gamepaddisconnected',()=>{tip('🎮 Controller disconnected');active=false;document.body.classList.remove('bzPadOn');releaseAll();syncSet()});
