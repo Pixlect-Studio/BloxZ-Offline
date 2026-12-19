@@ -7377,8 +7377,18 @@ const V='v3.5.0',VD='19 Dec 2026';
 const SL=[
  {cm:1,e:'🛡️',t:'VERIFY ACCOUNT',d:'Verify your account! Email dxb.gamer.2014@gmail.com with your name to get a personal code, then enter it in 🔑 CODE while you are online.',b:'⚙ How to verify',c:['#1e88e5','#0d1b3a'],go:()=>{try{showTab('set')}catch(e){}}},
  {cm:1,e:'✅',t:'Get the Verified badge',d:'Want the ✅ next to your name in chat? Email dxb.gamer.2014@gmail.com and you will get a personal one-time code to enter in 🔑 CODE.',b:'✉ Email for the badge',c:['#43a047','#0b2a12'],go:()=>{try{BZVER.mail('badge')}catch(e){}}},
- {cm:1,e:'🛠️',t:'Apply for Staff',d:'Want to help run BloxZ? Email DXB.gamer.2014@gmail.com with your username, why you want to be staff and your age.',b:'✉ Apply by email',c:['#ff7043','#3e1208'],go:()=>{try{BZVER.mail('staff')}catch(e){}}}
-];
+ {cm:1,e:'🛠️',t:'Apply for Staff',d:'Want to help run BloxZ? Email DXB.gamer.2014@gmail.com with your username, why you want to be staff and your age.',b:'✉ Apply by email',c:['#ff7043','#3e1208'],go:()=>{try{BZVER.mail('staff')}catch(e){}}},
+ {e:'🌴',t:'NEW: 99 Nights in a SANDY OASIS!',d:'Survive 99 nights in the desert with your friends. Chop palm trees, keep the campfire burning and stay in the light. Glowing eyes watch from the dunes, and the Deer hunts anyone in the dark… play with sound!',b:'🔥 Play 99 Nights',c:['#e0a040','#3a1a05'],go:()=>launch('forest')},
+ {e:'⛏️',t:'STEAL A BLOCK!',d:'Buy ore monsters on the Ore Road, keep them in your base for cash every second, lock your base and steal better ores from other players!',b:'▶ Play Steal a Block',c:['#ffb300','#4e342e'],go:()=>launch('steal')},
+ {e:'🌌',t:'7 Ore Monsters: find the CELESTIAL!',d:'Dirt, Stone, Iron, Copper, Gold, Diamond and the super rare CELESTIAL ORE. Every ore monster has its own level and owner. Level them up to earn even more!',b:'⛏ Go find one',c:['#8b5cf6','#1e1b4b'],go:()=>launch('steal')},
+ {online:1,e:'👥',t:'Steal from real players',d:'Up to 4 players per server. Run into their base, grab an ore and get it home before they tag you. Lock your base so nobody steals yours!',b:'🏃 Start stealing',c:['#ef4444','#7f1d1d'],go:()=>launch('steal')},
+ {offline:1,e:'🤖',t:'Steal from the bots',d:'Offline you play against bots: Digger, Pebbles, Rusty or Clank. Run into their base, grab an ore and get it home before they tag you. Lock your base so they cannot steal yours!',b:'🏃 Start stealing',c:['#ef4444','#7f1d1d'],go:()=>launch('steal')},
+ {e:'🧍',t:'Roblox-style avatars!',d:'The Classic body has proper R6 proportions: a round head with the classic smile, and arms and legs that fit the body.',b:'🧍 Open the Avatar Editor',c:['#36d1dc','#5b86e5'],go:()=>{try{showTab('avatar')}catch(e){}}},
+ {e:'🎮',t:'Controller Play',d:'Plug in a controller and play with Roblox-style buttons on any device. Turn it on in Settings and open the guide to see every button.',b:'🎮 Open the guide',c:['#43e97b','#16a085'],go:()=>{try{BZPAD.guide()}catch(e){try{showTab('set')}catch(x){}}}},
+ {e:'⏸️',t:'P to Pause',d:'Press P to open and close the pause menu. Esc only frees your mouse, so it never pauses your game by accident.',b:'👍 Got it',c:['#7c4dff','#311b92'],go:()=>{}},
+ {online:1,e:'💬',t:'Chat Fixed',d:'Signed-in players no longer see "Pick a name first" when they press T or Enter to chat, or Tab for the player list.',b:'💬 Open chat',c:['#26c6da','#00838f'],go:()=>{try{openChat()}catch(e){}}},
+ {e:'📱',t:'Tidy Touch Buttons',d:'On phones and iPads the joystick, jump and action buttons now sit neatly around the edges and never cover each other. There is a menu bar at the bottom too.',b:'👍 Nice',c:['#ff8f00','#e65100'],go:()=>{}}
+].filter(x=>window.BZ_OFFLINE?!x.online:!x.offline);
 document.head.insertAdjacentHTML('beforeend',`<style>
 #bzBan{position:relative;border-radius:20px;overflow:hidden;margin:0 0 16px;min-height:170px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);user-select:none}
 #bzBan .bg{position:absolute;inset:0;transition:background .6s}
