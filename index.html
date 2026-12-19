@@ -9988,8 +9988,8 @@ function cacheLoad(){const k=key();if(!k){VER={chat:false,badge:false,k:''};retu
 function cacheSave(){if(!VER.k)return;try{localStorage.setItem('bz-ver-'+VER.k,JSON.stringify({chat:VER.chat,badge:VER.badge}))}catch(e){}syncUI()}
 function refreshFromDb(){const k=key();if(!k||!hasDb())return;
  try{db.ref('verified/'+k).once('value').then(s=>{const v=!!(s&&s.val&&s.val());if(VER.k===k&&v!==VER.badge){VER.badge=v;cacheSave()}}).catch(()=>{})}catch(e){}
- try{db.ref('chatOK/'+k).once('value').then(s=>{const v=!!(s&&s.val&&s.val());if(VER.k===k&&v&&!VER.chat){VER.chat=true;cacheSave()}}).catch(()=>{})}catch(e){}}
-setInterval(cacheLoad,1500);
+ try{db.ref('chatOK/'+k).once('value').then(s=>{const v=!!(s&&s.val&&s.val());if(VER.k===k&&v!==VER.chat){VER.chat=v;cacheSave()}}).catch(()=>{})}catch(e){}}
+setInterval(cacheLoad,1500);setInterval(()=>{if(VER.k)refreshFromDb()},60000);
 const canChat=()=>staff()||VER.chat||VER.badge;
 window.BZVER={canChat,badge:()=>{cacheLoad();return VER.badge},chat:()=>VER.chat,email:EMAIL};
 /* ---------- the "verify to chat" card ---------- */
@@ -10032,7 +10032,7 @@ function grant(type,C){if(type==='chat'){VER.chat=true;cacheSave();$('codeM').cl
 async function tryVerify(){const box=$('codeIn'),msg=$('codeMsg'),raw=(box&&box.value||'').trim(),C=clean(raw);if(!C)return false;
  const say=(t,ok)=>{if(msg){msg.textContent=t;msg.style.color=ok?'#7cff9e':'#ff8a80'}};
  if(await sha(C)===UNIH){if(guest()){say('Sign up for a BloxZ account first, then enter this code.');return true}
-  VER.chat=true;cacheSave();if(hasDb())try{db.ref('chatOK/'+key()).set(true)}catch(e){}
+  VER.chat=true;cacheSave();if(hasDb())try{db.ref('chatOK/'+key()).set({at:Date.now()})}catch(e){}
   $('codeM').classList.add('hide');info('💬 You can chat now!','Your account can send chat messages. This code does not give the ✔️ Verified badge.');return true}
  const me=key();
  const usedMsg=u=>{if(u&&u.by===me){say('You already used this code.',true);if(tOf(u)==='chat')VER.chat=true;else{VER.badge=true;VER.chat=true}cacheSave()}else say('This code was already used.')};
@@ -10063,7 +10063,7 @@ async function tryVerify(){const box=$('codeIn'),msg=$('codeMsg'),raw=(box&&box.
  catch(e){try{await db.ref('verifying codes/'+C).set({type,used:true,by:me,at:Date.now()});won=true}catch(x){say('Could not check that code. Try again.');return true}}
  if(!won){say('This code was already used.');return true}
  try{db.ref('used codes/'+C).set({type,by:me,at:Date.now()})}catch(e){}
- try{db.ref('chatOK/'+me).set(true)}catch(e){}
+ try{db.ref('chatOK/'+me).set({at:Date.now()})}catch(e){}
  if(type==='verify')try{await db.ref('verified/'+me).set({code:C,at:Date.now()})}catch(e){}
  setTimeout(()=>{try{db.ref('verifying codes/'+C).remove()}catch(e){}},5000);
  grant(type,C);return true}
@@ -10076,38 +10076,9 @@ async function makeCode(type,C){C=clean(C)||rndCode(type);if(C.length<3)throw 'C
  await db.ref('verifying codes/'+C).set({type,made:Date.now()});return C}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const VC={type:'verify',timer:0,del:{}};
-function vcPopup(mode){const old=document.getElementById('bzVcM');if(old){if(old.dataset.mode===(mode||'all'))return;clearInterval(VC.timer);old.remove()}
+function vcPopup(mode){if(mode==='__css'){vcCss();return}const old=document.getElementById('bzVcM');if(old){if(old.dataset.mode===(mode||'all'))return;clearInterval(VC.timer);old.remove()}
  const M=mode==='chat'?{t:'Chat codes',ic:'💬',g:'linear-gradient(135deg,#1e88e5,#0d47a1)',acc:'#1e88e5',sub:'Players who use one of these can <b>chat</b>. They get <b>no tick</b>.',ph:'Type your chat code, e.g. CHAT-NOVA7'}:mode==='verify'?{t:'Verified codes',ic:'✔️',g:'linear-gradient(135deg,#43a047,#1b5e20)',acc:'#2e7d32',sub:'Players who use one of these can chat <b>and</b> get the <b>✔️ Verified badge</b>.',ph:'Type your verified code, e.g. VIP-DXB1'}:null;
- if(!document.getElementById('bzVcCss'))document.head.insertAdjacentHTML('beforeend',`<style id="bzVcCss">
-#bzVcM{position:fixed;inset:0;z-index:2147482100;background:rgba(4,6,12,.74);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;font:600 14px Inter,system-ui,sans-serif;color:#fff}
-#bzVcM .bx{width:min(560px,100%);max-height:min(88vh,720px);display:flex;flex-direction:column;background:linear-gradient(165deg,#1d2436,#12161f);border:1px solid #33405c;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.65);overflow:hidden}
-#bzVcM .hd{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #263049}
-#bzVcM .hd .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#7c4dff,#3d1fb3)}
-#bzVcM h2{margin:0;font-size:19px}#bzVcM .hd small{color:#9aa4ba;display:block;font-weight:600}
-#bzVcM .x{margin-left:auto;border:0;background:#262d3f;color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer}
-#bzVcM .mk{padding:14px 18px;border-bottom:1px solid #263049;display:grid;gap:10px}
-#bzVcM .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1119;border:1px solid #2a3348;border-radius:12px;padding:4px}
-#bzVcM .seg button{border:0;border-radius:9px;padding:9px 6px;background:transparent;color:#b8c0d0;font-weight:900;cursor:pointer;font-size:13px}
-#bzVcM .seg button.on[data-t=chat]{background:#1e88e5;color:#fff}#bzVcM .seg button.on[data-t=verify]{background:#2e7d32;color:#fff}
-#bzVcM .row{display:flex;gap:8px}#bzVcM input{flex:1;min-width:0;background:#0d1119;border:1px solid #2a3348;border-radius:10px;padding:10px 12px;color:#fff;font:800 15px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.5px}
-#bzVcM input:focus{outline:2px solid #7c4dff;border-color:transparent}
-#bzVcM .seg[hidden]{display:none}#bzVcM .mk[style] .b.go{background:var(--acc);color:#fff}#bzVcM .mk[style] input:focus{outline-color:var(--acc)}
-#bzVcM input::placeholder{text-transform:none;letter-spacing:0;font:600 14px Inter,system-ui,sans-serif;color:#6f7890}
-#bzVcM .b{border:0;border-radius:10px;padding:10px 14px;font-weight:900;cursor:pointer;white-space:nowrap}
-#bzVcM .b.go{background:#ffb300;color:#000}#bzVcM .b.rd{background:#262d3f;color:#fff}
-#bzVcM .msg{min-height:18px;font-size:12px;color:#9aa4ba}
-#bzVcM .ls{overflow:auto;padding:10px 12px 14px;display:grid;gap:8px}
-#bzVcM .it{display:flex;align-items:center;gap:10px;background:#0f141e;border:1px solid #263049;border-radius:12px;padding:9px 10px;transition:opacity .4s,transform .4s}
-#bzVcM .it.used{border-color:#2e7d32;background:linear-gradient(90deg,rgba(46,125,50,.22),#0f141e)}
-#bzVcM .it.gone{opacity:0;transform:translateX(30px)}
-#bzVcM .cd{font:900 15px ui-monospace,Consolas,monospace;letter-spacing:.5px}
-#bzVcM .pl{font-size:11px;font-weight:900;border-radius:999px;padding:3px 8px;white-space:nowrap}
-#bzVcM .pl.chat{background:rgba(30,136,229,.2);color:#7cc4ff}#bzVcM .pl.verify{background:rgba(46,125,50,.25);color:#8de08f}
-#bzVcM .st{font-size:12px;color:#9aa4ba;flex:1;min-width:0}#bzVcM .it.used .st{color:#9cf09f}
-#bzVcM .sm{border:0;background:#262d3f;color:#fff;border-radius:8px;padding:6px 9px;cursor:pointer;font-weight:900}
-#bzVcM .em{text-align:center;color:#7b859b;padding:26px 10px}
-#bzVcM .tabs{display:flex;gap:6px;padding:10px 18px 0}#bzVcM .tabs span{font-size:12px;color:#9aa4ba}
-</style>`);
+ vcCss();
  const d=document.createElement('div');d.id='bzVcM';d.setAttribute('role','dialog');d.setAttribute('aria-label',M?M.t:'Verification codes');d.dataset.mode=mode||'all';
  d.innerHTML=`<div class="bx"><div class="hd"><div class="ic"${M?` style="background:${M.g}"`:''}>${M?M.ic:'🔐'}</div><div><h2>${M?M.t:'Verification codes'}</h2><small>${M?M.sub+' Used codes delete themselves after 5 seconds.':'Make a code, send it to the player. Used codes delete themselves after 5 seconds.'}</small></div><button class="x" type="button" aria-label="Close" data-x>✕</button></div>
  <div class="mk"${M?` style="--acc:${M.acc}"`:''}><div class="seg" role="radiogroup" aria-label="Code type"${M?' hidden':''}><button type="button" data-t="chat" role="radio">💬 Chat only</button><button type="button" data-t="verify" role="radio">✔️ Chat + Verified</button></div>
@@ -10138,7 +10109,70 @@ function vcPopup(mode){const old=document.getElementById('bzVcM');if(old){if(old
    return `<div class="it${u?' used':''}${u&&left===0?' gone':''}"><span class="cd">${esc(k)}</span><span class="pl ${ty}">${ty==='chat'?'💬 Chat':'✔️ Verified'}</span><span class="st">${u?'✔ Used by <b>'+esc(x.by||'someone')+'</b> · deleting in '+left+'s':'⏳ Waiting to be used'}</span>${u?'':`<button class="sm" type="button" data-cp="${esc(k)}" title="Copy">📋</button><button class="sm" type="button" data-del="${esc(k)}" title="Delete">🗑</button>`}</div>`}).join('')}
  load();VC.timer=setInterval(load,1000);setTimeout(()=>inp.focus(),50)}
 window.BZVER.codes=vcPopup;
+function vcCss(){if(!document.getElementById('bzVcCss'))document.head.insertAdjacentHTML('beforeend',`<style id="bzVcCss">
+#bzVcM{position:fixed;inset:0;z-index:2147482100;background:rgba(4,6,12,.74);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;font:600 14px Inter,system-ui,sans-serif;color:#fff}
+#bzVcM .bx{width:min(560px,100%);max-height:min(88vh,720px);display:flex;flex-direction:column;background:linear-gradient(165deg,#1d2436,#12161f);border:1px solid #33405c;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.65);overflow:hidden}
+#bzVcM .hd{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #263049}
+#bzVcM .hd .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#7c4dff,#3d1fb3)}
+#bzVcM h2{margin:0;font-size:19px}#bzVcM .hd small{color:#9aa4ba;display:block;font-weight:600}
+#bzVcM .x{margin-left:auto;border:0;background:#262d3f;color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer}
+#bzVcM .mk{padding:14px 18px;border-bottom:1px solid #263049;display:grid;gap:10px}
+#bzVcM .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1119;border:1px solid #2a3348;border-radius:12px;padding:4px}
+#bzVcM .seg button{border:0;border-radius:9px;padding:9px 6px;background:transparent;color:#b8c0d0;font-weight:900;cursor:pointer;font-size:13px}
+#bzVcM .seg button.on[data-t=chat]{background:#1e88e5;color:#fff}#bzVcM .seg button.on[data-t=verify]{background:#2e7d32;color:#fff}
+#bzVcM .row{display:flex;gap:8px}#bzVcM input{flex:1;min-width:0;background:#0d1119;border:1px solid #2a3348;border-radius:10px;padding:10px 12px;color:#fff;font:800 15px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.5px}
+#bzVcM input:focus{outline:2px solid #7c4dff;border-color:transparent}
+#bzVcM .seg[hidden]{display:none}#bzVcM .mk[style] .b.go{background:var(--acc);color:#fff}#bzVcM .mk[style] input:focus{outline-color:var(--acc)}
+#bzVcM input::placeholder{text-transform:none;letter-spacing:0;font:600 14px Inter,system-ui,sans-serif;color:#6f7890}
+#bzVcM .b{border:0;border-radius:10px;padding:10px 14px;font-weight:900;cursor:pointer;white-space:nowrap}
+#bzVcM .b.go{background:#ffb300;color:#000}#bzVcM .b.rd{background:#262d3f;color:#fff}
+#bzVcM .msg{min-height:18px;font-size:12px;color:#9aa4ba}
+#bzVcM .ls{overflow:auto;padding:10px 12px 14px;display:grid;gap:8px}
+#bzVcM .it{display:flex;align-items:center;gap:10px;background:#0f141e;border:1px solid #263049;border-radius:12px;padding:9px 10px;transition:opacity .4s,transform .4s}
+#bzVcM .it.used{border-color:#2e7d32;background:linear-gradient(90deg,rgba(46,125,50,.22),#0f141e)}
+#bzVcM .it.gone{opacity:0;transform:translateX(30px)}
+#bzVcM .cd{font:900 15px ui-monospace,Consolas,monospace;letter-spacing:.5px}
+#bzVcM .pl{font-size:11px;font-weight:900;border-radius:999px;padding:3px 8px;white-space:nowrap}
+#bzVcM .pl.chat{background:rgba(30,136,229,.2);color:#7cc4ff}#bzVcM .pl.verify{background:rgba(46,125,50,.25);color:#8de08f}
+#bzVcM .st{font-size:12px;color:#9aa4ba;flex:1;min-width:0}#bzVcM .it.used .st{color:#9cf09f}
+#bzVcM .sm{border:0;background:#262d3f;color:#fff;border-radius:8px;padding:6px 9px;cursor:pointer;font-weight:900}
+#bzVcM .em{text-align:center;color:#7b859b;padding:26px 10px}
+#bzVcM .tabs{display:flex;gap:6px;padding:10px 18px 0}#bzVcM .tabs span{font-size:12px;color:#9aa4ba}
+</style>`);}
+/* ---------- owner: who is verified ----------
+   /verify.ppl  → players with the ✔️ Verified badge   (Verified/<name>)
+   /vchat.ppl   → players who can chat but have no tick (ChatOK/<name>, not in Verified) */
+function pplPopup(kind){const old=document.getElementById('bzVcM');if(old){if(old.dataset.mode==='ppl-'+kind)return;clearInterval(VC.timer);old.remove()}
+ vcPopup('__css');const tmp=document.getElementById('bzVcM');if(tmp){clearInterval(VC.timer);tmp.remove()}
+ const M=kind==='chat'?{t:'Chat-verified players',ic:'💬',g:'linear-gradient(135deg,#1e88e5,#0d47a1)',sub:'These players can chat. They have <b>no tick</b>.',pill:'<span class="pl chat">💬 Chat</span>'}
+  :{t:'Verified players',ic:'✔️',g:'linear-gradient(135deg,#43a047,#1b5e20)',sub:'These players have the <b>✔️ Verified badge</b> (and can chat).',pill:'<span class="pl verify">✔️ Verified</span>'};
+ const d=document.createElement('div');d.id='bzVcM';d.dataset.mode='ppl-'+kind;d.setAttribute('role','dialog');d.setAttribute('aria-label',M.t);
+ d.innerHTML=`<div class="bx"><div class="hd"><div class="ic" style="background:${M.g}">${M.ic}</div><div><h2>${M.t}</h2><small>${M.sub}</small></div><button class="x" type="button" aria-label="Close" data-x>✕</button></div>
+ <div class="mk"><div class="row"><input id="bzPplQ" placeholder="Search a name" aria-label="Search a name" autocomplete="off" spellcheck="false" style="text-transform:none;font:700 14px Inter,system-ui,sans-serif;letter-spacing:0"></div></div>
+ <div class="tabs"><span id="bzVcCount">Loading…</span></div><div class="ls" id="bzVcLs"><div class="em">Loading players…</div></div></div>`;
+ document.body.appendChild(d);
+ const close=()=>{clearInterval(VC.timer);d.remove();removeEventListener('keydown',kd,true)};
+ const kd=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};addEventListener('keydown',kd,true);
+ const q=d.querySelector('#bzPplQ');q.addEventListener('keydown',e=>e.stopPropagation());q.addEventListener('input',()=>draw());
+ let data=[];
+ const when=t=>{if(!t)return '';try{return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
+ function draw(){const ls=d.querySelector('#bzVcLs');if(!ls)return;const f=q.value.trim().toLowerCase(),rows=data.filter(r=>!f||r.k.includes(f));
+  d.querySelector('#bzVcCount').textContent=M.ic+' '+data.length+' player'+(data.length===1?'':'s')+(f?' · '+rows.length+' match':'');
+  if(!rows.length){ls.innerHTML='<div class="em">'+(data.length?'No one matches that name.':(kind==='chat'?'No chat-verified players yet.':'No Verified players yet.'))+'</div>';return}
+  ls.innerHTML=rows.map(r=>`<div class="it"><span class="cd" style="font-family:Inter,system-ui,sans-serif">${esc(r.k)}</span>${M.pill}<span class="st">${r.code?'code '+esc(r.code)+' · ':''}${when(r.at)}</span><button class="sm" type="button" data-rm="${esc(r.k)}" title="${kind==='chat'?'Remove chat access':'Remove the Verified badge'}">🗑</button></div>`).join('')}
+ async function load(){let ver={},ok={};try{const s=await db.ref('verified').once('value');ver=(s&&s.val&&s.val())||{}}catch(e){}try{const s=await db.ref('chatOK').once('value');ok=(s&&s.val&&s.val())||{}}catch(e){}
+  if(kind==='verify')data=Object.keys(ver).map(k=>({k,code:ver[k]&&ver[k].code,at:ver[k]&&ver[k].at}));
+  else data=Object.keys(ok).filter(k=>ok[k]&&!ver[k]).map(k=>({k,at:ok[k]&&ok[k].at}));
+  data.sort((a,b)=>(b.at||0)-(a.at||0)||a.k.localeCompare(b.k));if(d.isConnected)draw()}
+ d.addEventListener('click',async e=>{const t=e.target;if(t===d||t.closest('[data-x]'))return close();
+  const rm=t.closest('[data-rm]');if(rm){const k=rm.dataset.rm;
+   if(rm.dataset.sure!=='1'){rm.dataset.sure='1';rm.textContent='Sure?';rm.style.background='#c62828';setTimeout(()=>{if(rm.isConnected){rm.dataset.sure='';rm.textContent='🗑';rm.style.background=''}},3000);return}
+   try{if(kind==='verify')await db.ref('verified/'+k).remove();else await db.ref('chatOK/'+k).remove()}catch(x){}load()}});
+ load();VC.timer=setInterval(load,3000);setTimeout(()=>q.focus(),50)}
+window.BZVER.people=pplPopup;
+
 if(typeof cmd==='function'){const _c=cmd;cmd=async function(t){const p=String(t).slice(1).trim().split(/\s+/),k=(p[0]||'').toLowerCase();
+ if(/^(verify|verified|verfiy|vverify)\.ppl$|^(vchat|chat)\.ppl$/.test(k)){if(ROLE!=='owner'){try{sys('Owner only')}catch(e){}return}if(!hasDb()){try{sys('Needs a connection')}catch(e){}return}pplPopup(k.startsWith('vchat')||k.startsWith('chat')?'chat':'verify');return}
  if(/^vcodes?(\.(chat|verify|verfiy|verified))?$/.test(k)){if(ROLE!=='owner'){try{sys('Owner only')}catch(e){}return}if(!hasDb()){try{sys('Needs a connection')}catch(e){}return}
   if(k==='vcode'||k==='vcodes'){vcPopup();return}
   vcPopup(k.endsWith('.chat')?'chat':'verify');return}
