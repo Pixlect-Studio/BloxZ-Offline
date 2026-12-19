@@ -10072,7 +10072,8 @@ async function makeCode(type,C){C=clean(C)||rndCode(type);if(C.length<3)throw 'C
  await db.ref('verifying codes/'+C).set({type,made:Date.now()});return C}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const VC={type:'verify',timer:0,del:{}};
-function vcPopup(){if(document.getElementById('bzVcM'))return;
+function vcPopup(mode){const old=document.getElementById('bzVcM');if(old){if(old.dataset.mode===(mode||'all'))return;clearInterval(VC.timer);old.remove()}
+ const M=mode==='chat'?{t:'Chat codes',ic:'💬',g:'linear-gradient(135deg,#1e88e5,#0d47a1)',acc:'#1e88e5',sub:'Players who use one of these can <b>chat</b>. They get <b>no tick</b>.',ph:'Type your chat code, e.g. CHAT-NOVA7'}:mode==='verify'?{t:'Verified codes',ic:'✔️',g:'linear-gradient(135deg,#43a047,#1b5e20)',acc:'#2e7d32',sub:'Players who use one of these can chat <b>and</b> get the <b>✔️ Verified badge</b>.',ph:'Type your verified code, e.g. VIP-DXB1'}:null;
  if(!document.getElementById('bzVcCss'))document.head.insertAdjacentHTML('beforeend',`<style id="bzVcCss">
 #bzVcM{position:fixed;inset:0;z-index:2147482100;background:rgba(4,6,12,.74);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;font:600 14px Inter,system-ui,sans-serif;color:#fff}
 #bzVcM .bx{width:min(560px,100%);max-height:min(88vh,720px);display:flex;flex-direction:column;background:linear-gradient(165deg,#1d2436,#12161f);border:1px solid #33405c;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.65);overflow:hidden}
@@ -10086,6 +10087,7 @@ function vcPopup(){if(document.getElementById('bzVcM'))return;
 #bzVcM .seg button.on[data-t=chat]{background:#1e88e5;color:#fff}#bzVcM .seg button.on[data-t=verify]{background:#2e7d32;color:#fff}
 #bzVcM .row{display:flex;gap:8px}#bzVcM input{flex:1;min-width:0;background:#0d1119;border:1px solid #2a3348;border-radius:10px;padding:10px 12px;color:#fff;font:800 15px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.5px}
 #bzVcM input:focus{outline:2px solid #7c4dff;border-color:transparent}
+#bzVcM .seg[hidden]{display:none}#bzVcM .mk[style] .b.go{background:var(--acc);color:#fff}#bzVcM .mk[style] input:focus{outline-color:var(--acc)}
 #bzVcM input::placeholder{text-transform:none;letter-spacing:0;font:600 14px Inter,system-ui,sans-serif;color:#6f7890}
 #bzVcM .b{border:0;border-radius:10px;padding:10px 14px;font-weight:900;cursor:pointer;white-space:nowrap}
 #bzVcM .b.go{background:#ffb300;color:#000}#bzVcM .b.rd{background:#262d3f;color:#fff}
@@ -10102,14 +10104,14 @@ function vcPopup(){if(document.getElementById('bzVcM'))return;
 #bzVcM .em{text-align:center;color:#7b859b;padding:26px 10px}
 #bzVcM .tabs{display:flex;gap:6px;padding:10px 18px 0}#bzVcM .tabs span{font-size:12px;color:#9aa4ba}
 </style>`);
- const d=document.createElement('div');d.id='bzVcM';d.setAttribute('role','dialog');d.setAttribute('aria-label','Verification codes');
- d.innerHTML=`<div class="bx"><div class="hd"><div class="ic">🔐</div><div><h2>Verification codes</h2><small>Make a code, send it to the player. Used codes delete themselves after 5 seconds.</small></div><button class="x" type="button" aria-label="Close" data-x>✕</button></div>
- <div class="mk"><div class="seg" role="radiogroup" aria-label="Code type"><button type="button" data-t="chat" role="radio">💬 Chat only</button><button type="button" data-t="verify" role="radio">✔️ Chat + Verified</button></div>
- <div class="row"><input id="bzVcIn" maxlength="24" placeholder="Type your own code, or leave empty" aria-label="Your own code" autocomplete="off" spellcheck="false"><button class="b rd" type="button" data-rnd title="Random code">🎲</button><button class="b go" type="button" data-mk>➕ Make code</button></div>
- <div class="msg" id="bzVcMsg">💬 Chat only: the player can chat, no tick. ✔️ Chat + Verified: chat and the ✔️ badge.</div></div>
+ const d=document.createElement('div');d.id='bzVcM';d.setAttribute('role','dialog');d.setAttribute('aria-label',M?M.t:'Verification codes');d.dataset.mode=mode||'all';
+ d.innerHTML=`<div class="bx"><div class="hd"><div class="ic"${M?` style="background:${M.g}"`:''}>${M?M.ic:'🔐'}</div><div><h2>${M?M.t:'Verification codes'}</h2><small>${M?M.sub+' Used codes delete themselves after 5 seconds.':'Make a code, send it to the player. Used codes delete themselves after 5 seconds.'}</small></div><button class="x" type="button" aria-label="Close" data-x>✕</button></div>
+ <div class="mk"${M?` style="--acc:${M.acc}"`:''}><div class="seg" role="radiogroup" aria-label="Code type"${M?' hidden':''}><button type="button" data-t="chat" role="radio">💬 Chat only</button><button type="button" data-t="verify" role="radio">✔️ Chat + Verified</button></div>
+ <div class="row"><input id="bzVcIn" maxlength="24" placeholder="${M?M.ph:'Type your own code, or leave empty'}" aria-label="Your own code" autocomplete="off" spellcheck="false"><button class="b rd" type="button" data-rnd title="Random code">🎲</button><button class="b go" type="button" data-mk>➕ Make code</button></div>
+ <div class="msg" id="bzVcMsg">${M?'Type your own code (letters, numbers and -), then press Make code. 🎲 gives you a random one.':'💬 Chat only: the player can chat, no tick. ✔️ Chat + Verified: chat and the ✔️ badge.'}</div></div>
  <div class="tabs"><span id="bzVcCount">Loading…</span></div><div class="ls" id="bzVcLs"><div class="em">Loading codes…</div></div></div>`;
  document.body.appendChild(d);
- const setT=t=>{VC.type=t;d.querySelectorAll('.seg button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})};setT(VC.type);
+ const setT=t=>{VC.type=t;d.querySelectorAll('.seg button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})};setT(mode||VC.type);
  const msg=(t,c)=>{const m=d.querySelector('#bzVcMsg');m.textContent=t;m.style.color=c||'#9aa4ba'};
  const close=()=>{clearInterval(VC.timer);d.remove();removeEventListener('keydown',kd,true)};
  const kd=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};addEventListener('keydown',kd,true);
@@ -10119,12 +10121,12 @@ function vcPopup(){if(document.getElementById('bzVcM'))return;
   if(t===d||t.closest('[data-x]'))return close();
   const sb=t.closest('.seg button');if(sb)return setT(sb.dataset.t);
   if(t.closest('[data-rnd]')){inp.value=rndCode(VC.type);inp.focus();return}
-  if(t.closest('[data-mk]')){try{const C=await makeCode(VC.type,inp.value);inp.value='';msg((VC.type==='chat'?'💬 ':'✔️ ')+C+' is ready, and it\'s copied. Send it to the player.','#9cf09f');copy(C);load()}catch(x){msg('⚠️ '+x,'#ff8a80')}return}
+  if(t.closest('[data-mk]')){if(M&&!clean(inp.value)){msg('⚠️ Type your code first (or press 🎲 for a random one).','#ff8a80');inp.focus();return}try{const C=await makeCode(VC.type,inp.value);inp.value='';msg((VC.type==='chat'?'💬 ':'✔️ ')+C+' is ready, and it\'s copied. Send it to the player.','#9cf09f');copy(C);load()}catch(x){msg('⚠️ '+x,'#ff8a80')}return}
   const cp=t.closest('[data-cp]');if(cp)return copy(cp.dataset.cp,cp);
   const dl=t.closest('[data-del]');if(dl){try{await db.ref('verifying codes/'+dl.dataset.del).remove()}catch(x){}load();return}});
  async function load(){const ls=d.querySelector('#bzVcLs');if(!ls)return;let v={};try{const s=await db.ref('verifying codes').once('value');v=(s&&s.val&&s.val())||{}}catch(e){}
-  const ks=Object.keys(v).sort((a,b)=>((v[b]&&v[b].made)||0)-((v[a]&&v[a].made)||0)),free=ks.filter(k=>!(v[k]&&v[k].used)).length;
-  d.querySelector('#bzVcCount').textContent=ks.length?free+' waiting · '+(ks.length-free)+' just used':'No codes yet';
+  const ks=Object.keys(v).filter(k=>!mode||tOf(v[k])===mode).sort((a,b)=>((v[b]&&v[b].made)||0)-((v[a]&&v[a].made)||0)),free=ks.filter(k=>!(v[k]&&v[k].used)).length;
+  d.querySelector('#bzVcCount').textContent=(M?M.ic+' '+M.t+': ':'')+(ks.length?free+' waiting · '+(ks.length-free)+' just used':'none yet');
   if(!ks.length){ls.innerHTML='<div class="em">No codes waiting.<br>Make one above, then send it to the player.</div>';return}
   ls.innerHTML=ks.map(k=>{const x=v[k]||{},ty=tOf(x),u=!!x.used;
    if(u&&!VC.del[k]){VC.del[k]=Date.now()+5000;setTimeout(()=>{try{db.ref('verifying codes/'+k).remove()}catch(e){}delete VC.del[k]},5000)}
@@ -10135,9 +10137,7 @@ window.BZVER.codes=vcPopup;
 if(typeof cmd==='function'){const _c=cmd;cmd=async function(t){const p=String(t).slice(1).trim().split(/\s+/),k=(p[0]||'').toLowerCase();
  if(/^vcodes?(\.(chat|verify|verfiy|verified))?$/.test(k)){if(ROLE!=='owner'){try{sys('Owner only')}catch(e){}return}if(!hasDb()){try{sys('Needs a connection')}catch(e){}return}
   if(k==='vcode'||k==='vcodes'){vcPopup();return}
-  const type=k.endsWith('.chat')?'chat':'verify',n=Math.max(1,Math.min(10,+p[1]||1)),out=[];
-  for(let i=0;i<n;i++){try{out.push(await makeCode(type,''))}catch(e){}}
-  try{sys((type==='chat'?'💬 Chat-only code':'✔️ Chat + Verified code')+(n>1?'s':'')+': '+out.join('  ·  ')+'  (each works once, then deletes itself)')}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(out.join('\n'))}catch(e){}return}
+  vcPopup(k.endsWith('.chat')?'chat':'verify');return}
  return _c(t)}}
 })();
 </script>
