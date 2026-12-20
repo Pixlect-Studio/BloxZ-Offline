@@ -10702,7 +10702,11 @@ const HELP={
  od:'/maintenance on|off [message] · /givebux [player] [amount] · /resetboard [game] · /vcodes · /verify.ppl · /vchat.ppl',
  owner:'/fly · owner mode'};
 const _c=cmd;
-cmd=async function(t){
+const errSay=e=>{const m=String(e&&e.message||e||'');
+ if(/permission[_ ]denied/i.test(m))say('⚠️ Firebase refused this ('+(m.match(/at (\/[^:]+)/)||[,''])[1]+'). The database rules are out of date: type /RTDBrules, press Copy, then paste them into Firebase > Realtime Database > Rules and Publish.','#ff8a80');
+ else say('⚠️ That didn\'t work: '+m.slice(0,160),'#ff8a80')};
+cmd=async function(t){try{return await cmdInner(t)}catch(e){errSay(e)}};
+async function cmdInner(t){
  const raw=t.slice(1).trim(),parts=raw?raw.split(/\s+/):[],k=(parts.shift()||'').toLowerCase();
  const need=(r,label)=>{if(R()<r){say(label+' only');return false}return true};
  const online=()=>{if(!live()){say('Needs a connection');return false}return true};
@@ -10758,7 +10762,7 @@ cmd=async function(t){
   if(!id||!GAMES.some(g=>g.id===id)){say('Usage: /resetboard [game]   e.g. /resetboard tag');return}
   await db.ref('lb/'+id+'/'+(window.bzWeek?bzWeek():'')).remove();say('Reset this week\'s '+gnm(id)+' leaderboard.','#ffd54a');return}
  }
- return _c(t)};
+ return _c(t)}
 window.BZCMD={parseDur,state:()=>({afk:window.BZ_AFK,spec:window.BZ_SPEC,frz:!!FRZ,susp:SUSP,maint:MAINT,blk:BLK.slice()})};
 })();
 </script>
