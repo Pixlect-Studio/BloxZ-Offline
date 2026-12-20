@@ -7871,7 +7871,8 @@ function open(){if(OFF){try{toast('📴 BLXZ-Connect needs the internet. Use the
  wrap.appendChild(f);document.body.appendChild(wrap)}
 addEventListener('message',e=>{const fr=wrap&&wrap.querySelector('iframe');if(!fr||e.source!==fr.contentWindow||!e.data)return;const d=e.data;
  if(d.blxz==='close')close();
- if(d.blxz==='play'){close();try{if(state!=='menu')setState('menu')}catch(x){}if(window.BZINVITE)BZINVITE({g:String(d.g||''),code:String(d.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6),from:String(d.from||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,16)})}});
+ if(d.blxz==='play'){close();try{if(state!=='menu')setState('menu')}catch(x){}if(window.BZINVITE)BZINVITE({g:String(d.g||''),code:String(d.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6),from:String(d.from||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,16),rk:String(d.rk||'').replace(/[^a-z0-9_-]/gi,'').slice(0,24)})}
+ if(d.blxz==='join'){close();const g=String(d.g||'');if(window.joinFriend&&g)joinFriend({k:String(d.k||''),n:String(d.n||'your friend').slice(0,20),g,rk:String(d.rk||'').replace(/[^a-z0-9_-]/gi,'').slice(0,24),atp:String(d.atp||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)})}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&wrap)close()});
 /* buttons: top bar + side menu */
 function addButtons(){const nav=document.getElementById('nav');if(nav&&!document.getElementById('cnNav')){const b=document.createElement('span');b.className='nl cnNav';b.id='cnNav';b.textContent='🔗 Connect';b.title='BLXZ-Connect: chat with your BloxZ account';b.onclick=open;const ch=document.getElementById('navChat');if(ch)ch.after(b);else nav.appendChild(b)}
@@ -7890,7 +7891,7 @@ window.BZCONNECT={open,close};
 })();
 </script><script data-q="5">/* ===== BLXZ-Connect invites: ?play=<game>[&code=ATPCODE][&from=Name] ===== */
 (function(){if(window.BZ_NESTED||window.BZ_OFFLINE)return;
-let P=null;window.BZINVITE=function(x){P=x;shown=false;run()};try{const q=new URLSearchParams(location.search);if(q.get('play'))P={g:q.get('play'),code:(q.get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6),from:(q.get('from')||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,16)}}catch(e){}
+let P=null;window.BZINVITE=function(x){P=x;shown=false;run()};try{const q=new URLSearchParams(location.search);if(q.get('play'))P={g:q.get('play'),code:(q.get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6),from:(q.get('from')||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,16),rk:(q.get('room')||'').replace(/[^a-z0-9_-]/gi,'').slice(0,24)}}catch(e){}
 const clean=()=>{try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}};
 let shown=false,iv=null;
 function run(){if(!P)return;clearInterval(iv);iv=setInterval(()=>{let g=null;try{g=GAMES.find(x=>x.id===P.g&&x.ok)}catch(e){}
@@ -7907,7 +7908,7 @@ function run(){if(!P)return;clearInterval(iv);iv=setInterval(()=>{let g=null;try
  <div><button id="bzInvNo" style="margin-top:10px;border:0;background:transparent;color:#dfe3ff;font-weight:700;cursor:pointer">Not now</button></div></div>`;
  document.body.appendChild(d);clean();
  d.querySelector('#bzInvNo').onclick=()=>d.remove();
- d.querySelector('#bzInvGo').onclick=()=>{d.remove();try{launch(g.id)}catch(e){}
+ d.querySelector('#bzInvGo').onclick=()=>{d.remove();if(P.rk&&window.joinFriend){try{joinFriend({k:'',n:P.from||'your friend',g:g.id,rk:P.rk,atp:P.code})}catch(e){}return}try{launch(g.id)}catch(e){}
   if(g.id==='atp'&&P.code){let n=0;const t=setInterval(()=>{n++;try{const fr=document.querySelector('#atpWrap iframe'),w=fr&&fr.contentWindow;
    if(w&&w.ATP&&w.ATP.net&&w.ATP.net.connected&&w.document.getElementById('codeIn')){w.document.getElementById('codeIn').value=P.code;w.document.getElementById('btnJoin').click();clearInterval(t)}}catch(e){}if(n>80)clearInterval(t)},500)}};
 },600)}
