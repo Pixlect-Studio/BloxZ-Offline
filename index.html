@@ -2206,10 +2206,14 @@ async function netName(n){if(!db)return;if(KEY){db.ref('online/'+KEY).remove();s
 /* ---- remote players ---- */
 /* presence keep-alive (timer, so it keeps running when the tab is hidden or the screen is off) + AFK kick after 10 minutes without moving */
 let afkAt=Date.now(),afkLast=null;
-function presencePing(){try{if(!db||!rkey||!KEY||state!=='play')return;
+let presA='',presAT=0,presRk='';
+function presencePing(){try{if(!db||!rkey||!KEY||(state!=='play'&&state!=='pause'))return;
  if(!afkLast||Math.abs(px-afkLast.x)>.02||Math.abs(pz-afkLast.z)>.02||Math.abs(py-afkLast.y)>.02||Math.abs(face-afkLast.f)>.02){afkAt=Date.now();afkLast={x:px,y:py,z:pz,f:face}}
  if(Date.now()-lastSend<100)return;lastSend=Date.now();
- db.ref('rooms/'+rkey+'/'+KEY).set({n:NAME,r:ROLE,x:+px.toFixed(2),y:+py.toFixed(2),z:+pz.toFixed(2),f:+face.toFixed(2),hb:nowS(),d:((game==='ice'&&I&&I.over)||(window.MPH&&MPH()))?1:0,m:(window.MPX?MPX():0),c:[pc.torso,pc.head,pc.legs],p:(window.bzTick&&window.bzTick())?1:0,a:avatarNetData()})}catch(e){}}
+ const o={n:NAME,r:ROLE,x:+px.toFixed(2),y:+py.toFixed(2),z:+pz.toFixed(2),f:+face.toFixed(2),hb:nowS(),d:((game==='ice'&&I&&I.over)||(window.MPH&&MPH()))?1:0,m:(window.MPX?MPX():0),c:[pc.torso,pc.head,pc.legs],p:(window.bzTick&&window.bzTick())?1:0};
+ let a=null;try{a=avatarNetData()}catch(e){}const as=JSON.stringify(a);const full=presRk!==rkey;
+ if(full||as!==presA||Date.now()-presAT>5000){o.a=a;presA=as;presAT=Date.now()}
+ const ref=db.ref('rooms/'+rkey+'/'+KEY);if(full){presRk=rkey;ref.set(o)}else ref.update(o)}catch(e){}}
 setInterval(()=>{presencePing();if(state!=='play'){afkAt=Date.now();return}
  if(Date.now()-afkAt>600000){afkAt=Date.now();afkLast=null;toast('Removed for being AFK (no movement for 10 minutes)','rgba(200,60,60,.92)');setState('menu');showTab('home')}},200);
 const RAV=new Map();
@@ -2221,9 +2225,11 @@ function mkRemote(k,d){const g=new THREE.Group(),cl=d.c||['#1e88e5','#f5cd30','#
  g.position.set(d.x,d.y,d.z);scene.add(g);return{g,aL,aR,lL,lR,ph:0,f:d.f}}
 function killRemote(a){scene.remove(a.g);a.g.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}
 function curRoom(){if(state!=='play'&&state!=='pause')return null;{const mr=window.MPR&&MPR();if(mr)return mr}if(obOn())return game;if(game==='demo')return 'demo';if(game==='sr'&&SR&&SR.seed)return 'sr-'+(SR.lv===100?'custom-'+courseKey():SR.lv);if(game==='ice')return 'ice';if(game&&game!=='menu'&&GAMES.some(x=>x.id===game))return game;return null}
-function switchRoom(rk){if(roff){roff();roff=null}if(rkey&&KEY&&db)db.ref('rooms/'+rkey+'/'+KEY).remove();RAV.forEach(killRemote);RAV.clear();RM={};seenOthers=false;rkey=rk;
- if(rk&&db&&KEY){const r=db.ref('rooms/'+rk),f=s=>RM=s.val()||{};r.on('value',f);roff=()=>r.off('value',f);db.ref('rooms/'+rk+'/'+KEY).onDisconnect().remove();db.ref('online/'+KEY).update({g:rk,lv:srLv|0})}else if(db&&KEY)db.ref('online/'+KEY).update({g:'',lv:0})}
-const others=()=>Object.keys(RM).filter(k=>k!==KEY&&RM[k]&&nowS()-(+RM[k].hb||0)<15000);
+function switchRoom(rk){presRk='';if(roff){roff();roff=null}if(rkey&&KEY&&db)db.ref('rooms/'+rkey+'/'+KEY).remove();RAV.forEach(killRemote);RAV.clear();RM={};seenOthers=false;rkey=rk;
+ if(rk&&db&&KEY){const r=db.ref('rooms/'+rk),f=s=>{RM=s.val()||{};rmStamp()};r.on('value',f);roff=()=>r.off('value',f);db.ref('rooms/'+rk+'/'+KEY).onDisconnect().remove();db.ref('online/'+KEY).update({g:rk,lv:srLv|0})}else if(db&&KEY)db.ref('online/'+KEY).update({g:'',lv:0})}
+const RMSEEN={};
+function rmStamp(){const t=Date.now();for(const k in RM){const v=RM[k];if(!v)continue;const hb=+v.hb||0;const o=RMSEEN[k];if(!o||o.hb!==hb)RMSEEN[k]={hb,t}}for(const k in RMSEEN)if(!RM[k])delete RMSEEN[k]}
+const others=()=>Object.keys(RM).filter(k=>k!==KEY&&RM[k]&&RMSEEN[k]&&Date.now()-RMSEEN[k].t<30000);
 function netCount(){return rkey?others().length:0}
 function rloop(t){requestAnimationFrame(rloop);const dt=Math.min(.05,(t-(rloop.l||t))/1000);rloop.l=t;if(!db)return;
  const rk=curRoom();if(rk!==rkey)switchRoom(rk);
