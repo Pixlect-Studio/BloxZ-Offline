@@ -3689,7 +3689,7 @@ updateAvatarPreview();
  if(k==='bc'){if(!['owner','admin','developer'].includes(ROLE)){sys('You do not have permission');return}openPanel('Broadcast Manager');return}
  if(k==='balance'){sys('Your balance: '+(isPrem()?'∞':Math.floor(bux))+' BuxZ');return}
  if(k==='pay'){sys('Payments are made from the Pay tab on the left side.');return}
- if(k==='help'){sys('/DevDate /DD · /broadcast [message] · /BC (manage broadcasts) · /balance · /warn · /history · /whois · /profile · /stafflist · /serverinfo · /ping · /slowmode · /lockchat · /report · /message [username] [message] · /mute [username] · /unmute [username] · /unlockchat'+(['owner','developer'].includes(ROLE)?' · /staff (panel)':''));return}
+ if(k==='help'){sys('/DevDate /DD · /broadcast [message] · /BC (manage broadcasts) · /balance · /warn · /history · /whois · /profile · /stafflist · /serverinfo · /ping · /slowmode · /lockchat · /report · /message [username] [message] · /mute [username] · /unmute [username] · /unlockchat'+(['owner','developer'].includes(ROLE)?' · /staff (panel)'+(ROLE==='owner'?' · /rank.codes':''):''));return}
  if(k==='report'){openPanel('Player Inbox');renderInbox(false);return}
  if(k==='mute'||k==='unmute'){if(!canStaff()){sys('Staff only');return}const n=parts.shift();if(!n){sys('Usage: /'+k+' [username]');return}await path('mutes/'+nk(n)).set(k==='mute'?{by:NAME,ts:FB.database.ServerValue.TIMESTAMP}:null);sys(n+(k==='mute'?' muted':' unmuted'));return}
  if(k==='message'){if(!canStaff()){sys('Staff only');return}const n=parts.shift(),msg=parts.join(' ').trim();if(!n||!msg){sys('Usage: /message [username] [message]');return}const to=nk(n);if(!(await path('users/'+to).once('value')).exists()&&!ONL[to]){sys('Player account not found');return}await path('inboxPlayer/'+to).push({fromName:'BloxZ Staff · '+NAME,text:msg.slice(0,1000),ts:FB.database.ServerValue.TIMESTAMP});sys('Message sent to '+n);return}
@@ -11132,11 +11132,12 @@ window.BZCMD={parseDur,state:()=>({afk:window.BZ_AFK,spec:window.BZ_SPEC,frz:!!F
   const ks=Object.keys(by).sort((a,b)=>(RK[by[b].r]-RK[by[a].r])||by[a].n.localeCompare(by[b].n));
   m.innerHTML=`<div class="card"><h3>⭐ Staff (${ks.length})</h3><p class="muted">Everyone here entered a real rank code. Ranks are saved per device, so someone on 2 devices shows 2.</p>`+
    (ks.length?ks.map(k=>`<div class="row" style="padding:6px 0;border-top:1px solid #262c3a"><b style="flex:1">${esc(by[k].n)} ${chip(by[k].r)}</b><span class="muted">${by[k].dev} device${by[k].dev===1?'':'s'} · ${ago(by[k].ts)}</span>${k!==KEY&&(by[k].r!=='owner'||isOwner())?`<button class="b r" data-rv="${esc(k)}" data-n="${esc(by[k].n)}">Remove</button>`:''}</div>`).join(''):'<p>No staff yet.</p>')+'</div>'+
-   (isOwner()?`<div class="card"><h3>🔑 Rank codes <span class="muted">(owner only)</span></h3><p class="muted">Give a code to someone and they get that rank when they type it in 🔑 CODE. Codes: 4-40 letters, numbers, - or _. Delete a code to stop new people using it (people who already used it keep their rank until you remove it above).</p><div data-codes class="muted">Loading…</div>
+   (isOwner()?`<div class="card"><h3>🔑 Rank codes <span class="muted">(owner only)</span></h3><button class="b y" data-rcall style="margin-bottom:8px">📋 See and edit all codes by rank (/rank.codes)</button><p class="muted">Give a code to someone and they get that rank when they type it in 🔑 CODE. Codes: 4-40 letters, numbers, - or _. Delete a code to stop new people using it (people who already used it keep their rank until you remove it above).</p><div data-codes class="muted">Loading…</div>
     <div class="row" style="margin-top:10px"><input data-nc type="password" placeholder="New rank code" maxlength="40" style="flex:1" autocomplete="off"><select data-nr><option>helper</option><option>mod</option><option>admin</option><option>developer</option><option>owner</option></select><button class="b g" data-add>Add code</button></div></div>
     <div class="card"><h3>💬 Shared chat code <span class="muted">(owner only)</span></h3><p class="muted" data-sc>Checking…</p><div class="row"><input data-scv type="password" placeholder="The shared chat code" maxlength="40" style="flex:1" autocomplete="off"><button class="b bl" data-scs>Turn on</button></div></div>`:'');
   m.querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{if(confirm('Remove '+b.dataset.n+'\'s rank on every device?')){await revoke(b.dataset.rv,b.dataset.n);draw()}});
   if(!isOwner())return;
+  m.querySelector('[data-rcall]').onclick=()=>rankCodes();
   const cb=m.querySelector('[data-codes]');const loadCodes=async()=>{let c={};try{c=(await db.ref('rankKeys').once('value')).val()||{}}catch(e){cb.textContent=perm(e);return}
    const L=Object.keys(c).sort((a,b)=>RK[c[b]]-RK[c[a]]);cb.innerHTML=L.length?L.map(x=>`<div class="row" style="padding:5px 0;border-top:1px solid #262c3a"><code style="flex:1" data-hid="${esc(x)}">••••••••</code>${chip(c[x])}<button class="b" data-sh>👁</button><button class="b r" data-del="${esc(x)}">Delete</button></div>`).join(''):'No rank codes yet. Add one below.';
    cb.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const c2=b.parentNode.querySelector('[data-hid]');c2.textContent=c2.textContent.startsWith('•')?c2.dataset.hid:'••••••••'});
@@ -11161,13 +11162,44 @@ window.BZCMD={parseDur,state:()=>({afk:window.BZ_AFK,spec:window.BZ_SPEC,frz:!!F
   m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>run(b.dataset.c));m.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>run(b.dataset.cc,{close:true}));
   const bs=m.querySelector('[data-bcs]');if(bs)bs.onclick=async()=>{const i=m.querySelector('[data-bc]'),t=i.value.trim();if(!t)return;await run('/broadcast '+t);i.value=''};
   const me=m.querySelector('[data-me]');if(me)me.onclick=async()=>{if(confirm('Give up your rank on this device? You can get it back with your rank code.')){await bzRankDrop();hide()}}}
+
+ /* ---------- /rank.codes (owner): every rank code, grouped by rank, editable ---------- */
+ const RORD=['owner','developer','admin','mod','helper'],RLAB={owner:'👑 Owner',developer:'🛠️ Developer',admin:'🛡️ Admin',mod:'🔨 Mod',helper:'🤝 Helper'};
+ const okC=c=>/^[A-Za-z0-9_\-]{4,40}$/.test(c);
+ const rnd=r=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s=({owner:'OWN',developer:'DEV',admin:'ADM',mod:'MOD',helper:'HLP'})[r]+'-';for(let i=0;i<8;i++)s+=A[crypto.getRandomValues(new Uint8Array(1))[0]%A.length];return s};
+ let RCV=null,RCshow=true;
+ async function rankCodes(){if(!isOwner()){try{sys('🔑 /rank.codes is owner only.')}catch(e){}return}
+  let o=document.getElementById('bzRankC');if(o)o.remove();o=document.createElement('div');o.id='bzRankC';o.className='bzRC';
+  o.innerHTML='<div class="w"><header><h2>🔑 Rank codes <span class="muted">(owner only)</span></h2><button class="b" data-hide></button><button class="b" data-x>✕ Close</button></header><main><p class="muted">Loading…</p></main><div class="log"></div></div>';
+  document.body.appendChild(o);try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
+  o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')o.remove()});o.addEventListener('keyup',e=>e.stopPropagation());
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))o.remove();if(e.target.closest('[data-hide]')){RCshow=!RCshow;drawRC(o)}});
+  try{RCV=(await db.ref('rankKeys').once('value')).val()||{}}catch(e){o.querySelector('main').innerHTML='<p>'+esc(perm(e))+'</p>';return}drawRC(o)}
+ function drawRC(o){const m=o.querySelector('main'),L=(t,bad)=>{const l=o.querySelector('.log');l.textContent=t;l.style.color=bad?'#ff8a80':'#cfe8d8'};
+  o.querySelector('[data-hide]').textContent=RCshow?'🙈 Hide codes':'👁 Show codes';
+  const by={};RORD.forEach(r=>by[r]=[]);for(const c in RCV)(by[RCV[c]]||(by[RCV[c]]=[])).push(c);
+  m.innerHTML='<p class="muted">Type a code in 🔑 CODE to get that rank on that device. Edit a code and press Save, move it to another rank, or delete it. People who already used a code keep their rank until you remove it in 🛠️ Staff › Ranks. Codes: 4-40 letters, numbers, - or _.</p>'+
+   RORD.map(r=>`<div class="card"><h3>${RLAB[r]} <span class="muted">· ${by[r].length} code${by[r].length===1?'':'s'}</span></h3>`+
+    (by[r].length?by[r].sort().map(c=>`<div class="row" style="padding:5px 0;border-top:1px solid #262c3a"><input data-old="${esc(c)}" value="${esc(c)}" type="${RCshow?'text':'password'}" maxlength="40" style="flex:1;font-family:ui-monospace,Consolas,monospace" autocomplete="off"><select data-rk>${RORD.map(x=>`<option ${x===r?'selected':''}>${x}</option>`).join('')}</select><button class="b g" data-save>Save</button><button class="b" data-cp>📋</button><button class="b r" data-del>🗑</button></div>`).join(''):'<p class="muted">No codes for this rank.</p>')+
+    `<div class="row" style="margin-top:8px"><input data-new="${r}" type="${RCshow?'text':'password'}" maxlength="40" placeholder="New ${r} code" style="flex:1;font-family:ui-monospace,Consolas,monospace" autocomplete="off"><button class="b" data-rnd="${r}">🎲</button><button class="b bl" data-add="${r}">+ Add</button></div></div>`).join('');
+  const reload=async t=>{try{RCV=(await db.ref('rankKeys').once('value')).val()||{}}catch(e){}drawRC(o);if(t)L(t)};
+  m.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const row=b.parentNode,i=row.querySelector('[data-old]'),old=i.dataset.old,nc=i.value.trim(),nr=row.querySelector('[data-rk]').value;
+   if(!okC(nc))return L('Codes need 4-40 letters, numbers, - or _.',1);if(nc!==old&&RCV[nc])return L('That code already exists.',1);if(nc===old&&nr===RCV[old])return L('Nothing changed.');
+   try{const u={[nc]:nr};if(nc!==old)u[old]=null;await db.ref('rankKeys').update(u);reload('Saved '+nr+' code.')}catch(e){L(perm(e),1)}});
+  m.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const c=b.parentNode.querySelector('[data-old]').dataset.old;if(!confirm('Delete this '+RCV[c]+' code?'))return;try{await db.ref('rankKeys/'+c).remove();reload('Code deleted.')}catch(e){L(perm(e),1)}});
+  m.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.parentNode.querySelector('[data-old]').value);L('Copied.')}catch(e){}});
+  m.querySelectorAll('[data-rnd]').forEach(b=>b.onclick=()=>{const i=m.querySelector('[data-new="'+b.dataset.rnd+'"]');i.value=rnd(b.dataset.rnd);i.type='text'});
+  m.querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{const r=b.dataset.add,i=m.querySelector('[data-new="'+r+'"]'),c=i.value.trim();if(!okC(c))return L('Codes need 4-40 letters, numbers, - or _.',1);if(RCV[c])return L('That code already exists.',1);
+   try{await db.ref('rankKeys/'+c).set(r);reload('Added a '+r+' code.')}catch(e){L(perm(e),1)}})}
+ window.bzRankCodes=rankCodes;
+ document.head.insertAdjacentHTML('beforeend','<style>#bzRankC{position:fixed;inset:0;z-index:2147481600;background:rgba(6,8,12,.78);display:flex;align-items:center;justify-content:center;padding:12px;font-family:inherit}#bzRankC .w{background:#161a21;color:#e9ebef;border:1px solid #2c3448;border-radius:18px;width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}#bzRankC header{display:flex;gap:8px;align-items:center;padding:14px 16px;border-bottom:1px solid #262c3a}#bzRankC header h2{margin:0;font-size:20px;flex:1}#bzRankC main{overflow:auto;padding:14px 16px}#bzRankC .card{background:#1d222c;border:1px solid #2a3040;border-radius:14px;padding:12px 14px;margin:0 0 10px}#bzRankC .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#bzRankC .muted{color:#9aa1ae;font-size:13px}#bzRankC h3{margin:2px 0 8px;font-size:15px}#bzRankC input,#bzRankC select{background:#0e121a;color:#fff;border:1px solid #39405a;border-radius:10px;padding:8px 10px;font-size:14px;min-width:0}#bzRankC .b{border:0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;background:#2a3142;color:#fff}#bzRankC .b.g{background:#00b06f}#bzRankC .b.r{background:#e53935}#bzRankC .b.bl{background:#1e88e5}#bzRankC .log{padding:8px 16px;border-top:1px solid #262c3a;min-height:20px;font-size:13.5px}@media (max-width:600px){#bzRankC{padding:0}#bzRankC .w{border-radius:0;height:100%}}</style>');
  window.bzStaffOpen=open;
  /* side menu + /staff */
  function side(){const s=document.getElementById('side');if(!s)return;let a=document.getElementById('bzStaffSi');
   if(!a){s.insertAdjacentHTML('beforeend',"<a class='si' id='bzStaffSi'>🛠️ Staff</a>");a=document.getElementById('bzStaffSi');a.onclick=()=>{try{closeSide&&closeSide()}catch(e){}open()}}
   a.style.display=R()>=1?'':'none'}
  side();setInterval(side,1500);
- if(typeof cmd==='function'){const _c=cmd;cmd=async function(t){const w=String(t||'').trim().toLowerCase();if(w==='/staff'||w==='/panel'){open();return}return _c.apply(this,arguments)}}
+ if(typeof cmd==='function'){const _c=cmd;cmd=async function(t){const w=String(t||'').trim().toLowerCase();if(w==='/staff'||w==='/panel'){open();return}if(w==='/rank.codes'||w==='/rankcodes'){rankCodes();return}return _c.apply(this,arguments)}}
 })();
 
 </script>
