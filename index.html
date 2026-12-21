@@ -7415,12 +7415,14 @@ try{refresh()}catch(e){}
 (function(){
 const V='v3.5.0',VD='19 Dec 2026';
 const SL=[
- {cm:1,e:'🛡️',t:'VERIFY ACCOUNT',d:'Get the ✔ badge! Email dxb.gamer.2014@gmail.com with your name to get a personal code, then enter it in 🔑 CODE while you are online.',b:'⚙ How to verify',c:['#1e88e5','#0d1b3a'],go:()=>{try{showTab('set')}catch(e){}}},
+ /* these two verify slides always stay at the front of the slider */
+ {cm:1,pin:1,e:'🛡️',t:'VERIFY ACCOUNT',d:'Get the ✔ badge! Email dxb.gamer.2014@gmail.com with your name to get a personal code, then enter it in 🔑 CODE while you are online.',b:'⚙ How to verify',c:['#1e88e5','#0d1b3a'],go:()=>{try{showTab('set')}catch(e){}}},
+ {online:1,cm:1,pin:1,e:'💬',t:'VERIFY TO CHAT',d:'Chat is only for verified players. Email dxb.gamer.2014@gmail.com with your BloxZ username, or enter your chat code in 🔑 CODE.',b:'💬 Verify to chat',c:['#00b06f','#06301f'],go:()=>{try{BZVER.card()}catch(e){}}},
  {online:1,e:'🏃',t:'NEW: TAG!',d:'One player is IT. Get close to a free player to tag them and pass IT on. Free players score a point every second, taggers get 5 per tag. Needs 2+ players online.',b:'🏃 Play Tag',c:['#ff7043','#5d1a00'],go:()=>launch('tag')},
  {offline:1,e:'🏃',t:'NEW: TAG vs bots!',d:'One player is IT. Offline you play Tag against bots: Digger, Pebbles and Rusty. Tag them to pass IT on, and score a point every second you stay free.',b:'🏃 Play Tag',c:['#ff7043','#5d1a00'],go:()=>launch('tag')},
  {online:1,e:'🧱',t:'NEW: BLOCK BUILDERS RACE!',d:'Build, then race! Place up to 8 blocks to make shortcuts and bridges, then race everyone to the gold block. Win BuxZ for finishing.',b:'🏁 Play the race',c:['#42a5f5','#0d2a4a'],go:()=>launch('bbrace')},
  {offline:1,e:'🧱',t:'NEW: BLOCK BUILDERS RACE vs bots!',d:'Build, then race! Place up to 8 blocks to make shortcuts, then race three bots to the gold block. Win BuxZ for finishing.',b:'🏁 Play the race',c:['#42a5f5','#0d2a4a'],go:()=>launch('bbrace')},
- {e:'🛍️',t:'Win BuxZ, spend it in the Marketplace',d:'TAG points and BLOCK BUILDERS RACE finishes now pay BuxZ. Spend them on hats, trails, wings and colours in the Marketplace.',b:'🛍️ Open the Marketplace',c:['#ab47bc','#2a0f33'],go:()=>{try{showTab('market')}catch(e){}}},
+ {offline:1,e:'🛍️',t:'Win BuxZ, spend it in the Marketplace',d:'TAG points and BLOCK BUILDERS RACE finishes now pay BuxZ. Spend them on hats, trails, wings and colours in the Marketplace.',b:'🛍️ Open the Marketplace',c:['#ab47bc','#2a0f33'],go:()=>{try{showTab('market')}catch(e){}}},
  {online:1,e:'🤝',t:'Friends, boards & safety',d:'Tap ▶ Join on a friend to play with them, check the weekly leaderboards on the home page, and tap ⚑ in chat to report a bad message.',b:'🤝 See friends',c:['#26a69a','#0b2e2a'],go:()=>{try{document.querySelector('[data-bz-route="friends"]').click()}catch(e){try{showTab('home')}catch(x){}}}},
  {offline:1,e:'⛏️',t:'STEAL A BLOCK!',d:'Buy ore monsters on the Ore Road, keep them in your base for cash every second, lock your base and steal better ores from other players!',b:'▶ Play Steal a Block',c:['#ffb300','#4e342e'],go:()=>launch('steal')},
  {e:'🌴',t:'NEW: 99 Nights in a SANDY OASIS!',d:'Survive 99 nights in the desert with your friends. Chop palm trees, keep the campfire burning and stay in the light. Glowing eyes watch from the dunes, and the Deer hunts anyone in the dark… play with sound!',b:'🔥 Play 99 Nights',c:['#e0a040','#3a1a05'],go:()=>launch('forest')},
@@ -10417,16 +10419,34 @@ setInterval(cacheLoad,1500);setInterval(()=>{if(VER.k)refreshFromDb()},60000);
 const canChat=()=>staff()||VER.chat||VER.badge;
 window.BZVER={canChat,badge:()=>{cacheLoad();return VER.badge},chat:()=>VER.chat,email:EMAIL};
 /* ---------- the "verify to chat" card ---------- */
-function card(){if(document.getElementById('bzVerM'))return;const d=document.createElement('div');d.id='bzVerM';d.setAttribute('role','dialog');d.setAttribute('aria-label','Verify your account to chat');
+function card(o){o=o||{};if(document.getElementById('bzVerM'))return;const d=document.createElement('div');d.id='bzVerM';d.setAttribute('role','dialog');d.setAttribute('aria-label','Verify your account to chat');
  d.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(5,8,14,.72);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
  d.innerHTML=`<div style="width:min(460px,100%);background:linear-gradient(160deg,#1f2738,#141821);border:1px solid #3a4560;border-radius:18px;padding:18px;color:#fff;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.6)">
- <div style="font-size:40px;line-height:1">🛡️</div><h2 style="margin:6px 0 4px;font-size:21px">Verify your account to chat</h2>
+ <div style="font-size:40px;line-height:1">🛡️</div><h2 style="margin:6px 0 4px;font-size:21px">${o.title||'Verify your account to chat'}</h2>
  <p style="margin:0 0 12px;color:#b8c0d0;line-height:1.45">${guest()?'Guests can\'t chat. <b>Sign up</b> for a BloxZ account first, then verify it.':'To keep BloxZ chat safe, new accounts need to be verified before they can send messages.'}</p>
  <div style="background:#0e121a;border:1px solid #2c3448;border-radius:12px;padding:10px 12px;margin-bottom:10px"><b>1. Email us</b><br><span style="color:#b8c0d0">Send your BloxZ username to</span> <a href="mailto:${EMAIL}" data-mail="chat" style="color:#7cc4ff;font-weight:800">${EMAIL}</a><br>${SAY()}${CPB}</div>
  <div style="background:#0e121a;border:1px solid #2c3448;border-radius:12px;padding:10px 12px;margin-bottom:12px"><b>2. Or enter a code</b><br><span style="color:#b8c0d0">Open <b>🔑 CODE</b> in the side menu and type the chat code you were given.</span></div>
  <p style="margin:0 0 12px;color:#8a93a6;font-size:12px">Being able to chat does not give the ✔ Verified badge. For the badge, email <a href="mailto:${EMAIL}" data-mail="badge" style="color:#7cc4ff">${EMAIL}</a>.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="mailto:${EMAIL}" data-mail="chat" style="flex:1;text-align:center;background:#1e88e5;color:#fff;border-radius:10px;padding:10px;font-weight:900;text-decoration:none">✉ Email to verify</a><button type="button" data-c style="flex:1;border:0;border-radius:10px;padding:10px;font-weight:900;background:#ffb300;color:#000;cursor:pointer">🔑 Enter a code</button><button type="button" data-x style="flex:1;border:0;border-radius:10px;padding:10px;font-weight:900;background:#2a2e38;color:#fff;cursor:pointer">Close</button></div></div>`;
  document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.remove();else if(e.target.closest('[data-c]')){d.remove();try{openCode()}catch(x){}}})}
+
+/* ---------- first time you join: "Verify yourself to chat" popup and chat message (once per account, only if you can't chat yet) ---------- */
+(function(){if(window.BZ_OFFLINE||window.BZ_VIEWSIM===undefined&&window.BZ_NESTED)return;
+ const busy=()=>['bzTut','bzDailyPop','bzOffPop','bzVerM','bzSusp','bzVsWrap','login'].some(id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hide')&&getComputedStyle(e).display!=='none'})||(typeof state!=='undefined'&&state!=='menu');
+ const seen=k=>{try{return localStorage.getItem('bz-vpop:'+k)==='1'}catch(e){return true}};
+ const mark=k=>{try{localStorage.setItem('bz-vpop:'+k,'1')}catch(e){}};
+ let checking=false;
+ setInterval(async()=>{if(checking)return;const k=key()||(guest()?'guest':'');if(!k||seen(k)||busy())return;
+  if(staff()){mark(k);return}
+  checking=true;
+  try{if(!guest()&&hasDb()){const [v,c]=await Promise.all([db.ref('verified/'+k).once('value'),db.ref('chatOK/'+k).once('value')].map(p=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),4000))])));
+    if((v&&v.val())||(c&&c.val())){mark(k);return}}
+   if(canChat()){mark(k);return}
+   if(busy())return;
+   mark(k);card({title:'Verify yourself to chat'});
+   try{sys('🛡️ Verify yourself to chat! Email '+EMAIL+' with your BloxZ username, or enter your chat code in 🔑 CODE.','#7cc4ff')}catch(e){}
+  }catch(e){}finally{checking=false}},2000);
+})();
 window.BZVER.card=card;window.BZVER.mail=k=>{location.href=mailURL(k)};
 /* ---------- chat: block sending until verified (commands like /help still work) ---------- */
 if(typeof sendChat==='function'){const _sc=sendChat;sendChat=async function(){try{const el=$('chI'),t=(el&&el.value||'').trim();if(t&&t[0]!=='/'&&!canChat()){el.value='';try{sys('🛡️ Verify your account to chat: email '+EMAIL+' or enter a code in 🔑 CODE.')}catch(e){}card();return}}catch(e){}return _sc.apply(this,arguments)}}
