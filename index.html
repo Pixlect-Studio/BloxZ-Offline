@@ -7891,8 +7891,12 @@ addEventListener('message',e=>{const fr=wrap&&wrap.querySelector('iframe');if(!f
  if(d.blxz==='join'){close();const g=String(d.g||'');if(window.joinFriend&&g)joinFriend({k:String(d.k||''),n:String(d.n||'your friend').slice(0,20),g,rk:String(d.rk||'').replace(/[^a-z0-9_-]/gi,'').slice(0,24),atp:String(d.atp||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)})}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&wrap)close()});
 /* buttons: top bar + side menu */
+const MARKET_SITE='https://pixlect-studio.github.io/BLXZ-Market/';
+function openMarket(){if(OFF){try{toast('📴 BLXZ-Market needs the internet.','rgba(244,67,54,.92)')}catch(e){}return}window.open(MARKET_SITE,'_blank','noopener')}
 function addButtons(){const nav=document.getElementById('nav');if(nav&&!document.getElementById('cnNav')){const b=document.createElement('span');b.className='nl cnNav';b.id='cnNav';b.textContent='🔗 Connect';b.title='BLXZ-Connect: chat with your BloxZ account';b.onclick=open;const ch=document.getElementById('navChat');if(ch)ch.after(b);else nav.appendChild(b)}
- const side=document.getElementById('side');if(side&&!document.getElementById('cnSide')){const a=document.createElement('a');a.className='si';a.id='cnSide';a.textContent='🔗 BLXZ-Connect';a.onclick=e=>{e.preventDefault();e.stopPropagation();open()};const m=[...side.querySelectorAll('.si')].find(x=>/Messages/.test(x.textContent));if(m)m.after(a);else side.appendChild(a)}}
+ if(nav&&!document.getElementById('mkNav')){const b=document.createElement('span');b.className='nl mkNav';b.id='mkNav';b.textContent='🛍️ Market';b.title='BLXZ-Market: clans and BuxZ, signed in with your BloxZ account';b.onclick=openMarket;const ch=document.getElementById('cnNav');if(ch)ch.after(b);else nav.appendChild(b)}
+ const side=document.getElementById('side');if(side&&!document.getElementById('cnSide')){const a=document.createElement('a');a.className='si';a.id='cnSide';a.textContent='🔗 BLXZ-Connect';a.onclick=e=>{e.preventDefault();e.stopPropagation();open()};const m=[...side.querySelectorAll('.si')].find(x=>/Messages/.test(x.textContent));if(m)m.after(a);else side.appendChild(a)}
+ if(side&&!document.getElementById('mkSide')){const a=document.createElement('a');a.className='si';a.id='mkSide';a.textContent='🛍️ BLXZ-Market';a.onclick=e=>{e.preventDefault();e.stopPropagation();openMarket()};const m=document.getElementById('cnSide');if(m)m.after(a);else side.appendChild(a)}}
 addButtons();setTimeout(addButtons,1500);
 /* "Connect with BloxZ" from the stand-alone app: ?connect=1 opened in a pop-up */
 let want=false;try{want=new URLSearchParams(location.search).get('connect')==='1'&&!!window.opener}catch(e){}
