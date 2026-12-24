@@ -11013,13 +11013,14 @@ window.BZCMD={parseDur,state:()=>({afk:window.BZ_AFK,spec:window.BZ_SPEC,frz:!!F
  const root=()=>db.ref('');
  const mp=p=>(db&&db.real)?p.replace(/^[a-z]/,c=>c.toUpperCase()):p;   // multi-path keys under BloxZ/
  const myKey=()=>{try{return (typeof guestMode!=='undefined'&&guestMode)?'':String(KEY||'')}catch(e){return ''}};
- function rankFor(){const k=myKey();return REC&&k&&REC.k===k&&RK[REC.r]!==undefined?REC.r:'player'}
+ function rankFor(){const k=myKey();return REC&&REC.k===k&&RK[REC.r]!==undefined?REC.r:'player'}
  function apply(){const k=myKey(),r=rankFor();
   if(ROLE!==r){ROLE=r;try{applyRole()}catch(e){}try{if(db&&k)db.ref('online/'+k).update({role:r}).catch(()=>{})}catch(e){}}
   if(db&&k&&r!=='player')try{db.ref('ranks/'+k).set(r).catch(()=>{})}catch(e){}}
  async function load(){if(!db)return;if(!UID){REC=null;apply();return}
   try{const s=await db.ref('staffDev/'+UID).once('value');REC=s.val()}catch(e){REC=null}ready=true;apply()}
  function watchAuth(){const a=auth();if(!a){setTimeout(watchAuth,1500);return}
+  try{if(FB&&FB.auth&&FB.auth.Auth&&FB.auth.Auth.Persistence)a.setPersistence(FB.auth.Auth.Persistence.LOCAL).catch(()=>{})}catch(e){}
   try{a.onAuthStateChanged(u=>{const id=u?u.uid:null;if(id!==UID){UID=id;load()}})}catch(e){}
   try{if(!a.currentUser)a.signInAnonymously().catch(e=>{window.__bzAuthErr=String(e&&e.code||e);console.warn('[BloxZ] anonymous sign-in failed:',e&&e.code||e)})}catch(e){}}
  watchAuth();
