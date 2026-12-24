@@ -7459,7 +7459,7 @@ try{refresh()}catch(e){}
 /* RULE: only when the owner says "NEW UPDATE": erase the old slides and make new ones for that update only. Other changes join the current update. */
 /* Slide content (and the version/date badge) now loads live from Firebase: BloxZ/Slider (list) and BloxZ/SliderMeta ({v,vd}) - edit them in Firebase and the slider updates for everyone, no deploy needed. The two VERIFY slides always stay pinned at the front no matter what Firebase has. Offline never reads Firebase (no API offline), so it always shows the built-in fallback list. */
 (function(){
-let V='v3.5.0',VD='19 Dec 2026';
+let V='v4.0.0',VD='24 Dec 2026';
 const PIN=[
  /* these two verify slides always stay at the front of the slider, hardcoded on purpose - Firebase can never remove or replace them */
  {cm:1,pin:1,e:'🛡️',t:'VERIFY ACCOUNT',d:'Get the ✔ badge! Email dxb.gamer.2014@gmail.com with your name to get a personal code, then enter it in 🔑 CODE while you are online.',b:'⚙ How to verify',c:['#1e88e5','#0d1b3a'],go:()=>{try{showTab('set')}catch(e){}}},
@@ -7467,14 +7467,6 @@ const PIN=[
 ].filter(x=>window.BZ_OFFLINE?!x.online:!x.offline);
 /* fallback slides: used offline always, and online until Firebase has its own list (or if Firebase can't be reached) */
 const DEF=[
- {online:1,e:'🏃',t:'NEW: TAG!',d:'One player is IT. Get close to a free player to tag them and pass IT on. Free players score a point every second, taggers get 5 per tag. Needs 2+ players online.',b:'🏃 Play Tag',c:['#ff7043','#5d1a00'],go:()=>launch('tag')},
- {offline:1,e:'🏃',t:'NEW: TAG vs bots!',d:'One player is IT. Offline you play Tag against bots: Digger, Pebbles and Rusty. Tag them to pass IT on, and score a point every second you stay free.',b:'🏃 Play Tag',c:['#ff7043','#5d1a00'],go:()=>launch('tag')},
- {online:1,e:'🧱',t:'NEW: BLOCK BUILDERS RACE!',d:'Build, then race! Place up to 8 blocks to make shortcuts and bridges, then race everyone to the gold block. Win BuxZ for finishing.',b:'🏁 Play the race',c:['#42a5f5','#0d2a4a'],go:()=>launch('bbrace')},
- {offline:1,e:'🧱',t:'NEW: BLOCK BUILDERS RACE vs bots!',d:'Build, then race! Place up to 8 blocks to make shortcuts, then race three bots to the gold block. Win BuxZ for finishing.',b:'🏁 Play the race',c:['#42a5f5','#0d2a4a'],go:()=>launch('bbrace')},
- {offline:1,e:'🛍️',t:'Win BuxZ, spend it in the Marketplace',d:'TAG points and BLOCK BUILDERS RACE finishes now pay BuxZ. Spend them on hats, trails, wings and colours in the Marketplace.',b:'🛍️ Open the Marketplace',c:['#ab47bc','#2a0f33'],go:()=>{try{showTab('market')}catch(e){}}},
- {online:1,e:'🤝',t:'Friends, boards & safety',d:'Tap ▶ Join on a friend to play with them, check the weekly leaderboards on the home page, and tap ⚑ in chat to report a bad message.',b:'🤝 See friends',c:['#26a69a','#0b2e2a'],go:()=>{try{document.querySelector('[data-bz-route="friends"]').click()}catch(e){try{showTab('home')}catch(x){}}}},
- {offline:1,e:'⛏️',t:'STEAL A BLOCK!',d:'Buy ore monsters on the Ore Road, keep them in your base for cash every second, lock your base and steal better ores from other players!',b:'▶ Play Steal a Block',c:['#ffb300','#4e342e'],go:()=>launch('steal')},
- {e:'🌴',t:'NEW: 99 Nights in a SANDY OASIS!',d:'Survive 99 nights in the desert with your friends. Chop palm trees, keep the campfire burning and stay in the light. Glowing eyes watch from the dunes, and the Deer hunts anyone in the dark… play with sound!',b:'🔥 Play 99 Nights',c:['#e0a040','#3a1a05'],go:()=>launch('forest')},
  {e:'⛈️',t:'NEW: STORMBLOCK!',d:'Drop onto an island, loot weapons and build cover, and outlast up to 50 bots as the storm closes in. A full battle royale, built right into BloxZ.',b:'⛈️ Play Stormblock',c:['#ffc531','#0f6e7c'],go:()=>launch('storm')},
 ].filter(x=>window.BZ_OFFLINE?!x.online:!x.offline);
 /* whitelisted actions a Firebase slide can trigger - never arbitrary code, just a safe keyword + optional arg */
