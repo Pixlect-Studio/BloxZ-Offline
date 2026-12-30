@@ -3666,7 +3666,10 @@ updateAvatarPreview();
  $('payGo').onclick=async()=>{const n=$('payTo').value.trim(),amt=Math.floor(Number($('payAmt').value)),reason=$('payReason').value.trim().slice(0,180),msg=$('payMsg'),btn=$('payGo');msg.textContent='';if(!n||!(amt>0)){msg.textContent='Enter a username and an amount above 0.';return}const to=nk(n);if(to===KEY){msg.textContent='You cannot pay yourself.';return}if(!staffUnlimited()&&bux<amt){msg.textContent='Not enough BuxZ.';return}btn.disabled=true;let taken=false;try{const target=ONL[to],registered=(await path('users/'+to).once('value')).exists();if(!target&&!registered){msg.textContent='No BloxZ account found for that username.';return}if(!staffUnlimited()){bux-=amt;taken=true;SV();showBux()}await path('payments/'+to).push({from:NAME,fromKey:KEY,amount:amt,reason,ts:FB.database.ServerValue.TIMESTAMP});await path('inboxPlayer/'+to).push({fromName:'BuxZ Payments',text:NAME+' sent you '+amt+' BuxZ'+(reason?' · '+reason:''),ts:FB.database.ServerValue.TIMESTAMP});toastNotice('Payment sent',amt+' BuxZ to '+n);$('payTo').value='';$('payAmt').value='';$('payReason').value='';msg.textContent='Sent '+amt+' BuxZ to '+n+'.';showBal()}catch(e){if(taken){bux+=amt;SV();showBux()}msg.textContent='Payment failed: '+(e.message||e)}finally{btn.disabled=false}};
  }
  $('paySide').onclick=()=>openPanel('Pay');
- if(window.BZ_OFFLINE){$('dlAppSide').remove()}else{$('dlAppSide').onclick=()=>{try{window.bzWinConfirm('https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BloxZ-Setup.exe')}catch(e){}}}
+ if(window.BZ_OFFLINE){$('dlAppSide').remove()}else{$('dlAppSide').onclick=()=>{try{window.bzWinConfirm([
+  {url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BloxZ-Setup.exe',label:'BloxZ'},
+  {url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BLXZ-Connect-Setup.exe',label:'BLXZ Connect'}
+ ])}catch(e){}}}
  $('bzSocialBtn').onclick=()=>openPanel('Social');
  // Replace Communities with Clans / Teams and add login option in Settings.
  const community=[...document.querySelectorAll('.si')].find(x=>/Communities/.test(x.textContent));if(community){community.textContent='👪 Clans / Teams';community.onclick=()=>openPanel('Clans / Teams');community.classList.remove('na')}
@@ -7469,8 +7472,16 @@ const PIN=[
 /* fallback slides: used offline always, and online until Firebase has its own list (or if Firebase can't be reached) */
 const DEF=[
  {e:'⛈️',t:'NEW: STORMBLOCK!',d:'Drop onto an island, loot weapons and build cover, and outlast up to 50 bots as the storm closes in. A full battle royale, built right into BloxZ.',b:'⛈️ Play Stormblock',c:['#ffc531','#0f6e7c'],go:()=>launch('storm')},
- {online:1,e:'🪟',t:'Download the App! (BETA)',d:'Get BloxZ as a native Windows app: the same online game, its own window, no browser tab needed. Early beta - please report anything odd.',b:'Download ⬇',c:['#00adef','#0f6e7c'],go:()=>bzWinConfirm('https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BloxZ-Setup.exe')},
+ {online:1,e:'🪟',t:'Download the App! (BETA)',d:'Get BloxZ and BLXZ Connect as native Windows apps: the same online game and chat, their own windows, no browser tab needed. Early beta - please report anything odd.',b:'Download ⬇',c:['#00adef','#0f6e7c'],go:()=>bzWinConfirm([
+  {url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BloxZ-Setup.exe',label:'BloxZ'},
+  {url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BLXZ-Connect-Setup.exe',label:'BLXZ Connect'}
+ ])},
 ].filter(x=>window.BZ_OFFLINE?!x.online:!x.offline);
+/* Staff-only slide: shown only to Mod and up, never published anywhere public, same "not linked on purpose" rule as the BLXZ Staff app itself */
+const STAFF_SLIDE={online:1,e:'🛡️',t:'BLXZ Staff (BETA)',d:'Download the staff-only companion app as a native Windows app. Mod and up only - not for players.',b:'Download ⬇',c:['#5c6bc0','#1a1f3d'],go:()=>bzWinConfirm({url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BLXZ-Staff-Setup.exe',label:'BLXZ Staff'},'BLXZ Staff for Windows (BETA)')};
+function staffSlideWanted(){try{return !window.BZ_OFFLINE&&RK[ROLE]>=RK.mod}catch(e){return false}}
+function syncStaffSlide(){const want=staffSlideWanted(),has=SL.includes(STAFF_SLIDE);if(want&&!has)SL.push(STAFF_SLIDE);else if(!want&&has){const idx=SL.indexOf(STAFF_SLIDE);SL.splice(idx,1);if(i>=SL.length)i=0;if(i===idx&&document.getElementById('bzBan'))draw()}}
+{const _ar=applyRole;applyRole=function(){_ar();try{syncStaffSlide()}catch(e){}}}
 /* whitelisted actions a Firebase slide can trigger - never arbitrary code, just a safe keyword + optional arg */
 const SLIDE_GO={
  launch:a=>()=>{try{launch(a)}catch(e){}},
@@ -7485,6 +7496,7 @@ const SLIDE_GO={
 function fbSlide(k,v){v=v||{};const act=String(v.action||'none').toLowerCase(),mk=SLIDE_GO[act]||SLIDE_GO.none;
  return{k,o:typeof v.o==='number'?v.o:0,scope:v.scope||'both',e:String(v.e||'✨').slice(0,8),t:String(v.t||'').slice(0,80),d:String(v.d||'').slice(0,400),b:String(v.b||'▶ Open').slice(0,40),c:[String(v.c1||'#555'),String(v.c2||'#111')],go:mk(v.arg)}}
 let SL=PIN.concat(DEF),i=0,tm=null;
+try{syncStaffSlide()}catch(e){} /* in case rank is already known by the time this slider sets up */
 function draw(){const b=document.getElementById('bzBan');if(!b)return;const S=SL[i];if(!S)return;
  if(!b.firstChild){b.innerHTML='<div class="bg"></div>'+Array.from({length:9},(_,k)=>`<i class="bub" style="left:${k*11+3}%;bottom:-20px;width:${14+k%4*10}px;height:${14+k%4*10}px;animation-delay:${k*.8}s"></i>`).join('')+'<div class="in"></div><button class="ar l" aria-label="Previous">‹</button><button class="ar r" aria-label="Next">›</button><div class="dots"></div>';
   b.querySelector('.ar.l').onclick=()=>go(i-1);b.querySelector('.ar.r').onclick=()=>go(i+1);b.onmouseenter=()=>clearInterval(tm);b.onmouseleave=auto;
@@ -7496,16 +7508,21 @@ function draw(){const b=document.getElementById('bzBan');if(!b)return;const S=SL
  inn.querySelector('.go').onclick=e=>{pop(null,e.clientX,e.clientY);setTimeout(()=>{try{S.go()}catch(err){}},250)};
  b.querySelector('.ar.l').style.display=i>0?'block':'none';
  b.querySelector('.dots').innerHTML=SL.map((_,k)=>`<b class="${k===i?'on':''}"></b>`).join('');b.querySelectorAll('.dots b').forEach((d,k)=>d.onclick=()=>go(k))}
-/* Windows-app download: show a Beta/liability notice first, only open the real download if they Agree */
-function bzWinConfirm(url){
+/* Windows-app download: show a Beta/liability notice first, only open the real download(s) if they Agree.
+   urls: a single url string, or an array of {url,label} (or plain url strings) to download all of at once. title lets a
+   staff-only download (e.g. BLXZ Staff) say so instead of the generic BloxZ wording. */
+function bzWinConfirm(urls,title){
  if(document.getElementById('bzWinModal'))return;
+ const list=(Array.isArray(urls)?urls:[urls]).map(u=>typeof u==='string'?{url:u}:u);
+ const names=list.map(x=>x.label).filter(Boolean);
  const ov=document.createElement('div');ov.id='bzWinModal';
- ov.innerHTML=`<div class="bzWinBox"><div class="bzWinIco">🪟</div><h3>BloxZ for Windows (BETA)</h3>
+ ov.innerHTML=`<div class="bzWinBox"><div class="bzWinIco">🪟</div><h3>${title||'BloxZ for Windows (BETA)'}</h3>
   <p>Pixlect Studios is not responsible if this app corrupts your laptop, your files or anything else on your computer - this build is still in Beta.</p>
   <p>Windows may also block it with a SmartScreen warning, since it isn't signed yet.</p>
+  ${names.length>1?`<p>This downloads ${names.length} apps: ${names.join(', ')}.</p>`:''}
   <div class="bzWinBtns"><button type="button" class="bzWinAgree">✅ Agree &amp; Download</button><button type="button" class="bzWinDecline">✖ Decline &amp; Leave</button></div></div>`;
  document.body.appendChild(ov);
- ov.querySelector('.bzWinAgree').onclick=()=>{try{window.open(url,'_blank','noopener')}catch(e){}ov.remove()};
+ ov.querySelector('.bzWinAgree').onclick=()=>{/* opened synchronously, all in this same click, so browsers don't treat the 2nd+ as a blocked popup */list.forEach(x=>{try{window.open(x.url,'_blank','noopener')}catch(e){}});ov.remove()};
  ov.querySelector('.bzWinDecline').onclick=()=>ov.remove();
  ov.onclick=e=>{if(e.target===ov)ov.remove()};
 }
