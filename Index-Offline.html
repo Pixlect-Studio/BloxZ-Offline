@@ -10336,26 +10336,29 @@ window.BZPAD={guide,setOn,get on(){return CFG.on}};
 if(typeof layoutTC!=='function'||typeof TC==='undefined')return;
 const phone=()=>true; // phones and tablets: the same tidy layout, sized for the screen
 const small=()=>Math.min(innerWidth,innerHeight)<600;
+const tablet=()=>!small()&&IS_TOUCH; /* iPad/Android tablet: same layout as phone, but bigger and roomier, not just phone math stretched onto a bigger screen */
 const customKey=k=>{try{const a=TC.pos[k],b=TC_DEF.pos[k];return !a||Math.abs(a[0]-b[0])>.001||Math.abs(a[1]-b[1])>.001}catch(e){return false}};
 const safe=()=>{const cs=getComputedStyle(document.documentElement);const g=n=>parseFloat(cs.getPropertyValue(n))||0;return {l:g('--sal'),r:g('--sar'),b:g('--sab')}};
-function geo(host){const W=host.clientWidth||innerWidth,H=host.clientHeight||innerHeight,u=Math.min(W,H)*(small()?.13:.095)*TC.scale,S=safe();
- const joy={x:Math.max(1.3*u,.11*W)+S.l,y:H-1.35*u-S.b},jump={x:W-1.05*u-S.r,y:H-1.05*u-S.b};
- return {W,H,u,joy,jump,S}}
+function geo(host){const tb=tablet(),W=host.clientWidth||innerWidth,H=host.clientHeight||innerHeight,u=Math.min(W,H)*(small()?.13:tb?.115:.095)*TC.scale,S=safe();
+ /* tablets get extra clearance off the bezel on every side, not just phone-sized margins stretched onto a bigger screen - that's what makes a big screen's controls feel cramped instead of comfortable */
+ const joy={x:Math.max((tb?1.5:1.3)*u,(tb?.09:.11)*W)+S.l,y:H-(tb?1.55:1.35)*u-S.b},jump={x:W-(tb?1.3:1.05)*u-S.r,y:H-(tb?1.3:1.05)*u-S.b};
+ return {W,H,u,joy,jump,S,tb}}
 function place(el,x,y,size){el.style.width=el.style.height=size+'px';el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=TC.opacity}
 const _lt=layoutTC;
 layoutTC=function(host){_lt.apply(this,arguments);if(!phone()||!host||host.id!=='tc')return;setTimeout(()=>relayActs(host),0);
- const G=geo(host),u=G.u,small=.8*u;let k=0;const pos={};
+ const G=geo(host),u=G.u,tb=G.tb,small=.8*u,gap=tb?10:6,btnGap=tb?16:10;let k=0;const pos={};
  host.querySelectorAll('.tcB').forEach(el=>{const id=el.dataset.id,c=TC_CTL.find(x=>x.id===id),sz=c.w*u;
   if(customKey(id)){ /* your own spot — but never off-screen or under a notch/home-bar, even if you dragged it there */
    const p=TC.pos[id],x=clamp(p[0]*G.W,sz/2+G.S.l,G.W-sz/2-G.S.r),y=clamp(p[1]*G.H,sz/2,G.H-sz/2-G.S.b);
    place(el,x,y,sz);pos[id]={x,y,size:sz};return}
   if(id==='joy'){place(el,G.joy.x,G.joy.y,2.3*u);pos.joy={x:G.joy.x,y:G.joy.y,size:2.3*u}}
   else if(id==='jump'){place(el,G.jump.x,G.jump.y,1.3*u);pos.jump={x:G.jump.x,y:G.jump.y,size:1.3*u}}
-  else{const top=G.joy.y-1.15*u-small*.6-6,x0=Math.max(small*.55+6+G.S.l,G.joy.x-1.05*u);const x=x0+k*(small+10);place(el,x,top,small);pos[id]={x,y:top,size:small};k++}});
+  /* on a tablet these little buttons sit further above the joystick and further apart, so a resting thumb can't clip one by accident */
+  else{const top=G.joy.y-(tb?1.35:1.15)*u-small*.6-gap,x0=Math.max(small*.55+gap+G.S.l,G.joy.x-1.05*u);const x=x0+k*(small+btnGap);place(el,x,top,small);pos[id]={x,y:top,size:small};k++}});
  host.style.setProperty('--u',u+'px');host.__tcPos=pos};
 function relayActs(host){if(!phone()||!host)return;
  const pos=host.__tcPos;if(!pos||!pos.jump)return; /* anchor on JUMP's real spot, custom or not, so the action arc still wraps around it */
- const u=geo(host).u,R=1.7*u,arc=[[180,R],[132,R],[90,R],[157,2.75*u]],jx=pos.jump.x,jy=pos.jump.y;
+ const geoNow=geo(host),u=geoNow.u,tb=geoNow.tb,R=(tb?1.9:1.7)*u,arc=[[180,R],[132,R],[90,R],[157,(tb?2.95:2.75)*u]],jx=pos.jump.x,jy=pos.jump.y;
  host.querySelectorAll('.tcA').forEach(el=>{const i=+el.dataset.i,a=el._a||{},sz=Math.min(a.w||1.25,1.15)*u*(i===3?.9:1),p=arc[i]||arc[0],ang=p[0]*Math.PI/180;
   place(el,jx+Math.cos(ang)*p[1],jy-Math.sin(ang)*p[1],sz)})}
 // the action buttons are added by another part of the page: move them every time they appear
