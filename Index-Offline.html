@@ -11028,6 +11028,11 @@ window.BZCMD={parseDur,state:()=>({afk:window.BZ_AFK,spec:window.BZ_SPEC,frz:!!F
    The codes live hidden in the database (BloxZ › RankKeys › <code> = "<rank>"); nobody can read them except the owner.
    Entering a code saves the rank for THIS device and THIS account (BloxZ › StaffDev › <device>), and Firebase only
    lets a device change staff data (Ranks, Bans, Susp, Verified, codes, BuxZ…) if it has a rank there.
+   It also mirrors the code itself to BloxZ › RankCodeByCred, keyed to a hash of your account's password hash
+   (never readable without it) - so the moment you log into that SAME account on any other device, that device
+   quietly replays the code and picks up the same rank, with nothing to re-type. This is the same trick
+   BLXZ-Staff already used to "remember" a device, now shared between both apps (one code entry, every device,
+   both apps), since they read/write the exact same BloxZ › RankCodeByCred path.
    BloxZ › Ranks › <name> shows everyone's rank (only a ranked device can write its own).
    The old BloxZ › Roles list is ignored. */
 (function(){
@@ -11038,12 +11043,36 @@ window.BZCMD={parseDur,state:()=>({afk:window.BZ_AFK,spec:window.BZ_SPEC,frz:!!F
  const root=()=>db.ref('');
  const mp=p=>(db&&db.real)?p.replace(/^[a-z]/,c=>c.toUpperCase()):p;   // multi-path keys under BloxZ/
  const myKey=()=>{try{return (typeof guestMode!=='undefined'&&guestMode)?'':String(KEY||'')}catch(e){return ''}};
+ const myCred=()=>{try{return (typeof guestMode!=='undefined'&&guestMode)?'':String(localStorage.getItem('bloxz-cred')||'')}catch(e){return ''}};
+ const credKey=c=>'c'+nk(String(c||'').slice(0,80));
  function rankFor(){const k=myKey();return REC&&REC.k===k&&RK[REC.r]!==undefined?REC.r:'player'}
  function apply(){const k=myKey(),r=rankFor();
   if(ROLE!==r){ROLE=r;try{applyRole()}catch(e){}try{if(db&&k)db.ref('online/'+k).update({role:r}).catch(()=>{})}catch(e){}}
   if(db&&k&&r!=='player')try{db.ref('ranks/'+k).set(r).catch(()=>{})}catch(e){}}
+ /* claims a code for THIS device (tries it as every rank; Firebase only accepts the rank it really matches).
+    mirror=true also saves the code to BloxZ › RankCodeByCred for this account, so every other device (and
+    BLXZ-Staff) picks the same rank up by itself; pass false only when replaying a code we just read back from
+    there, so the silent auto-restore doesn't loop back and re-save what it just loaded. */
+ async function claim(code,mirror){
+  const k=myKey();if(!k||!UID)return null;
+  for(const r of ORDER){try{
+    await root().update({[mp('rankClaim/'+UID)]:code,[mp('staffDev/'+UID)]:{r,k,n:String(NAME||k).slice(0,32),ts:Date.now()}});
+    REC={r,k};try{await db.ref('rankClaim/'+UID).remove()}catch(e){}apply();
+    if(mirror){const c=myCred();if(c)try{await root().update({[mp('rankCodeByCred/'+credKey(c))]:code})}catch(e){}}
+    return r}
+   catch(e){if(!/permission|denied/i.test(String(e&&(e.code||e.message)||e))){window.__bzRankErr=String(e&&e.message||e);break}}}
+  try{await db.ref('rankClaim/'+UID).remove()}catch(e){}return null}
  async function load(){if(!db)return;if(!UID){REC=null;apply();return}
-  try{const s=await db.ref('staffDev/'+UID).once('value');REC=s.val()}catch(e){REC=null}ready=true;apply()}
+  try{const s=await db.ref('staffDev/'+UID).once('value');REC=s.val()}catch(e){REC=null}
+  const k=myKey();
+  if((!REC||REC.k!==k)&&k){
+   /* this device has no rank for this account yet - check whether some OTHER device (or BLXZ-Staff)
+      already unlocked one for this exact account, and if so pick it up with nothing to re-type */
+   const c=myCred();
+   if(c)try{const mirrored=(await db.ref(mp('rankCodeByCred/'+credKey(c))).once('value')).val();
+    if(mirrored)await claim(mirrored,false)}catch(e){}
+  }
+  ready=true;apply()}
  function watchAuth(){const a=auth();if(!a){setTimeout(watchAuth,1500);return}
   try{if(FB&&FB.auth&&FB.auth.Auth&&FB.auth.Auth.Persistence)a.setPersistence(FB.auth.Auth.Persistence.LOCAL).catch(()=>{})}catch(e){}
   try{a.onAuthStateChanged(u=>{const id=u?u.uid:null;if(id!==UID){UID=id;load()}})}catch(e){}
@@ -11055,13 +11084,12 @@ window.BZCMD={parseDur,state:()=>({afk:window.BZ_AFK,spec:window.BZ_SPEC,frz:!!F
  const okCode=c=>/^[A-Za-z0-9_\-]{4,40}$/.test(c);
  /* try the code as each rank, highest first; Firebase only accepts the rank the code really gives */
  window.bzRankClaim=async function(code){code=String(code||'').trim();if(!okCode(code)||!db)return null;
-  const k=myKey();if(!k)return null;if(!UID)await wait(5000);if(!UID){window.__bzRankErr='signin';return null}
-  for(const r of ORDER){try{await root().update({[mp('rankClaim/'+UID)]:code,[mp('staffDev/'+UID)]:{r,k,n:String(NAME||k).slice(0,32),ts:Date.now()}});
-    REC={r,k};try{await db.ref('rankClaim/'+UID).remove()}catch(e){}apply();return r}
-   catch(e){if(!/permission|denied/i.test(String(e&&(e.code||e.message)||e))){window.__bzRankErr=String(e&&e.message||e);break}}}
-  try{await db.ref('rankClaim/'+UID).remove()}catch(e){}return null};
- /* give up your own rank on this device */
- window.bzRankDrop=async function(){if(!UID||!db)return;const k=myKey();try{await db.ref('staffDev/'+UID).remove()}catch(e){}try{if(k)await db.ref('ranks/'+k).remove()}catch(e){}REC=null;apply()};
+  if(!myKey())return null;if(!UID)await wait(5000);if(!UID){window.__bzRankErr='signin';return null}
+  return await claim(code,true)};
+ /* give up your own rank on this device - and stop it following you to other devices */
+ window.bzRankDrop=async function(){if(!UID||!db)return;const k=myKey();try{await db.ref('staffDev/'+UID).remove()}catch(e){}try{if(k)await db.ref('ranks/'+k).remove()}catch(e){}
+  const c=myCred();if(c)try{await db.ref(mp('rankCodeByCred/'+credKey(c))).remove()}catch(e){}
+  REC=null;apply()};
  window.BZRANK={uid:()=>UID,rec:()=>REC,reload:load,rank:rankFor,_setUid:id=>{UID=id;load()}};
 })();
 
