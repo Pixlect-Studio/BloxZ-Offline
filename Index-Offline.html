@@ -3666,10 +3666,7 @@ updateAvatarPreview();
  $('payGo').onclick=async()=>{const n=$('payTo').value.trim(),amt=Math.floor(Number($('payAmt').value)),reason=$('payReason').value.trim().slice(0,180),msg=$('payMsg'),btn=$('payGo');msg.textContent='';if(!n||!(amt>0)){msg.textContent='Enter a username and an amount above 0.';return}const to=nk(n);if(to===KEY){msg.textContent='You cannot pay yourself.';return}if(!staffUnlimited()&&bux<amt){msg.textContent='Not enough BuxZ.';return}btn.disabled=true;let taken=false;try{const target=ONL[to],registered=(await path('users/'+to).once('value')).exists();if(!target&&!registered){msg.textContent='No BloxZ account found for that username.';return}if(!staffUnlimited()){bux-=amt;taken=true;SV();showBux()}await path('payments/'+to).push({from:NAME,fromKey:KEY,amount:amt,reason,ts:FB.database.ServerValue.TIMESTAMP});await path('inboxPlayer/'+to).push({fromName:'BuxZ Payments',text:NAME+' sent you '+amt+' BuxZ'+(reason?' · '+reason:''),ts:FB.database.ServerValue.TIMESTAMP});toastNotice('Payment sent',amt+' BuxZ to '+n);$('payTo').value='';$('payAmt').value='';$('payReason').value='';msg.textContent='Sent '+amt+' BuxZ to '+n+'.';showBal()}catch(e){if(taken){bux+=amt;SV();showBux()}msg.textContent='Payment failed: '+(e.message||e)}finally{btn.disabled=false}};
  }
  $('paySide').onclick=()=>openPanel('Pay');
- if(window.BZ_OFFLINE){$('dlAppSide').remove()}else{$('dlAppSide').onclick=()=>{try{window.bzWinConfirm([
-  {url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BloxZ-Setup.exe',label:'BloxZ'},
-  {url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BLXZ-Connect-Setup.exe',label:'BLXZ Connect'}
- ])}catch(e){}}}
+ if(window.BZ_OFFLINE){$('dlAppSide').remove()}else{$('dlAppSide').onclick=()=>{try{window.bzWinPicker()}catch(e){}}}
  $('bzSocialBtn').onclick=()=>openPanel('Social');
  // Replace Communities with Clans / Teams and add login option in Settings.
  const community=[...document.querySelectorAll('.si')].find(x=>/Communities/.test(x.textContent));if(community){community.textContent='👪 Clans / Teams';community.onclick=()=>openPanel('Clans / Teams');community.classList.remove('na')}
@@ -7472,10 +7469,9 @@ const PIN=[
 /* fallback slides: used offline always, and online until Firebase has its own list (or if Firebase can't be reached) */
 const DEF=[
  {e:'⛈️',t:'NEW: STORMBLOCK!',d:'Drop onto an island, loot weapons and build cover, and outlast up to 50 bots as the storm closes in. A full battle royale, built right into BloxZ.',b:'⛈️ Play Stormblock',c:['#ffc531','#0f6e7c'],go:()=>launch('storm')},
- {online:1,e:'🪟',t:'Download the App! (BETA)',d:'Get BloxZ and BLXZ Connect as native Windows apps: the same online game and chat, their own windows, no browser tab needed. Early beta - please report anything odd.',b:'Download ⬇',c:['#00adef','#0f6e7c'],go:()=>bzWinConfirm([
-  {url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BloxZ-Setup.exe',label:'BloxZ'},
-  {url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BLXZ-Connect-Setup.exe',label:'BLXZ Connect'}
- ])},
+ {online:1,e:'🪟',t:'Download BloxZ (BETA)',d:'Get BloxZ as a native Windows app: the same online game, in its own window, no browser tab needed. Early beta - please report anything odd.',b:'Download BloxZ ⬇',c:['#00adef','#0f6e7c'],go:()=>bzWinConfirm({url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BloxZ-Setup.exe',label:'BloxZ'},'BloxZ for Windows (BETA)')},
+ {online:1,e:'💬',t:'Download BLXZ Connect (BETA)',d:'Get BLXZ Connect, the BloxZ chat app, as its own native Windows app - separate window from the game, so you can chat while you play. Early beta - please report anything odd.',b:'Download BLXZ Connect ⬇',c:['#5865f2','#1b1f3a'],go:()=>bzWinConfirm({url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BLXZ-Connect-Setup.exe',label:'BLXZ Connect'},'BLXZ Connect for Windows (BETA)')},
+ {online:1,e:'📴',t:'Download BloxZ Offline (BETA)',d:'Get BloxZ Offline as a native Windows app: a fully self-contained copy of the game with no internet, no chat and no Firebase calls, ever. Early beta - please report anything odd.',b:'Download BloxZ Offline ⬇',c:['#3a3f4b','#6e5494'],go:()=>bzWinConfirm({url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BLXZ-Offline-Setup.exe',label:'BloxZ Offline'},'BloxZ Offline for Windows (BETA)')},
 ].filter(x=>window.BZ_OFFLINE?!x.online:!x.offline);
 /* Staff-only slide: shown only to Mod and up, never published anywhere public, same "not linked on purpose" rule as the BLXZ Staff app itself */
 const STAFF_SLIDE={online:1,e:'🛡️',t:'BLXZ Staff (BETA)',d:'Download the staff-only companion app as a native Windows app. Mod and up only - not for players.',b:'Download ⬇',c:['#5c6bc0','#1a1f3d'],go:()=>bzWinConfirm({url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BLXZ-Staff-Setup.exe',label:'BLXZ Staff'},'BLXZ Staff for Windows (BETA)')};
@@ -7527,6 +7523,28 @@ function bzWinConfirm(urls,title){
  ov.onclick=e=>{if(e.target===ov)ov.remove()};
 }
 window.bzWinConfirm=bzWinConfirm; /* exposed so the sidebar "Download App" button can call it too */
+/* Sidebar "Download App" picker: one list of separate apps, each its own named download button
+   going through bzWinConfirm above (its own Beta notice, its own single download). BLXZ Staff is
+   only added to the list for Mod and up, same gate as its home-slider card. */
+function bzWinPicker(){
+ if(document.getElementById('bzWinPickModal'))return;
+ const apps=[
+  {label:'BloxZ',title:'BloxZ for Windows (BETA)',url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BloxZ-Setup.exe'},
+  {label:'BLXZ Connect',title:'BLXZ Connect for Windows (BETA)',url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BLXZ-Connect-Setup.exe'},
+  {label:'BloxZ Offline',title:'BloxZ Offline for Windows (BETA)',url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BLXZ-Offline-Setup.exe'},
+ ];
+ try{if(RK[ROLE]>=RK.mod)apps.push({label:'BLXZ Staff',title:'BLXZ Staff for Windows (BETA)',url:'https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BLXZ-Staff-Setup.exe'})}catch(e){}
+ const ov=document.createElement('div');ov.id='bzWinPickModal';
+ ov.innerHTML=`<div class="bzWinBox"><div class="bzWinIco">🪟</div><h3>Download for Windows (BETA)</h3>
+  <p>Pick an app - each one is its own separate download and its own window.</p>
+  <div class="bzWinPickList">${apps.map((a,n)=>`<button type="button" class="bzWinPickItem" data-n="${n}">📥 Download ${safe(a.label)}</button>`).join('')}</div>
+  <div class="bzWinBtns"><button type="button" class="bzWinDecline">✖ Close</button></div></div>`;
+ document.body.appendChild(ov);
+ ov.querySelectorAll('.bzWinPickItem').forEach(b=>b.onclick=()=>{const a=apps[Number(b.dataset.n)];ov.remove();bzWinConfirm({url:a.url,label:a.label},a.title)});
+ ov.querySelector('.bzWinDecline').onclick=()=>ov.remove();
+ ov.onclick=e=>{if(e.target===ov)ov.remove()};
+}
+window.bzWinPicker=bzWinPicker;
 function go(n){i=(n+SL.length)%SL.length;draw();auto()}
 function auto(){clearInterval(tm);tm=setInterval(()=>{i=(i+1)%SL.length;draw()},5500)}
 function pop(ch,x,y){const r=document.getElementById('bzBan').getBoundingClientRect();x=x||r.left+r.width/2;y=y||r.top+r.height/2;
@@ -7555,17 +7573,19 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #bzBan .anim{animation:bzIn .45s cubic-bezier(.2,1.4,.4,1)}@keyframes bzIn{from{opacity:0;transform:translateX(40px) scale(.95)}to{opacity:1;transform:none}}
 .bzPop{position:fixed;pointer-events:none;font-size:28px;z-index:99999;transition:transform 1s ease-out,opacity 1s}
 @media(max-width:560px){#bzBan .in{flex-direction:column;text-align:center;padding:16px 16px 34px}#bzBan .ar{display:none!important}}
-#bzWinModal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;animation:bzWinFade .2s ease-out}
+#bzWinModal,#bzWinPickModal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;animation:bzWinFade .2s ease-out}
 @keyframes bzWinFade{from{opacity:0}to{opacity:1}}
-#bzWinModal .bzWinBox{background:linear-gradient(160deg,#102a3a,#0a1420);border:2px solid #00adef;border-radius:18px;max-width:420px;width:100%;padding:24px 22px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:bzIn .35s cubic-bezier(.2,1.4,.4,1)}
-#bzWinModal .bzWinIco{font-size:48px;margin-bottom:6px}
-#bzWinModal h3{margin:0 0 12px;font-size:20px;font-weight:900}
-#bzWinModal p{margin:0 0 12px;font-size:14px;line-height:1.5;font-weight:600;color:#dce8ef}
-#bzWinModal .bzWinBtns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-#bzWinModal button{border:0;border-radius:12px;padding:10px 16px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .1s}
-#bzWinModal button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#bzWinModal .bzWinBox,#bzWinPickModal .bzWinBox{background:linear-gradient(160deg,#102a3a,#0a1420);border:2px solid #00adef;border-radius:18px;max-width:420px;width:100%;padding:24px 22px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:bzIn .35s cubic-bezier(.2,1.4,.4,1)}
+#bzWinModal .bzWinIco,#bzWinPickModal .bzWinIco{font-size:48px;margin-bottom:6px}
+#bzWinModal h3,#bzWinPickModal h3{margin:0 0 12px;font-size:20px;font-weight:900}
+#bzWinModal p,#bzWinPickModal p{margin:0 0 12px;font-size:14px;line-height:1.5;font-weight:600;color:#dce8ef}
+#bzWinModal .bzWinBtns,#bzWinPickModal .bzWinBtns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+#bzWinModal button,#bzWinPickModal button{border:0;border-radius:12px;padding:10px 16px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .1s}
+#bzWinModal button:active,#bzWinPickModal button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
 #bzWinModal .bzWinAgree{background:#00b06f;color:#fff}
-#bzWinModal .bzWinDecline{background:#444c56;color:#fff}
+#bzWinModal .bzWinDecline,#bzWinPickModal .bzWinDecline{background:#444c56;color:#fff}
+#bzWinPickModal .bzWinPickList{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+#bzWinPickModal .bzWinPickItem{background:#00adef;color:#fff;width:100%}
 </style>`);
 draw();auto();
 /* pull live slider content from Firebase so the owner can edit the slider without a new deploy - offline build never calls Firebase (no API offline) */
